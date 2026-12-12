@@ -4,38 +4,40 @@
    Same label stock as the Original design, turned to portrait.
    This file is the whole look of the label. Edit freely:
      • Colours, fonts and sizes live in the variables right below.
-     • Class names match the label-template-v2.html mockup.
    SCALE: the label is drawn 450 x 600 px and printed at 3 x 4 in, so
      150 px = 1 in   and   1 pt ≈ 2.08 px   (16.7px ≈ 8pt, 13.5px ≈ 6.5pt).
-   Bands marked `data-bleed` in index.html (header, title block, featuring
-   row, fallback row) automatically extend their background into the 1/8 in
-   PDF bleed, so a colour change here carries through to the PDF.
+   Bands marked `data-bleed` in index.html (header + title block) extend
+   their background into the 1/8 in PDF bleed automatically.
+   FITTING (done by the app, in this order):
+     1. Dish name shrinks to stay on one line (--dish-size → --dish-min-size).
+     2. Company line grows to fill the full width (its font-size is a minimum).
+     3. If a dish still overflows: spacing tightens first (--v2-gap),
+        then body text shrinks (--v2-body, never below --body-min-size).
    ========================================================================== */
 
 .label-v2 {
     /* ---- Palette ---- */
     --ink:          #1E2A23;  /* main text, rules, allergen box */
     --sage:         #C2CCC5;  /* header + title block */
-    --forest:       #2E4A3A;  /* "local" colour: featuring band, section labels, hero ingredient */
-    --forest-ink:   #33503F;  /* subtitle, fallback row text */
-    --forest-tint:  #D3E2CC;  /* small text on the forest band */
-    --fallback-bg:  #E6EBE7;  /* "Cooked by hand in Kinderhook" row */
+    --forest:       #2E4A3A;  /* method names, local hero ingredient */
+    --forest-ink:   #33503F;  /* subtitle / format line */
     --muted:        #4A5550;  /* company line, "best"/"fast" qualifiers */
 
     /* ---- Type (Karla, same as the Original design) ---- */
     --font:          'Karla', sans-serif;
-    --dish-size:     32px;    /* ≈15pt; JS shrinks it if the title runs past 2 lines */
-    --dish-min-size: 24px;
-    --sub-size:      21px;    /* ≈10pt italic, like the Original subtitle */
-    --body-size:     15.5px;  /* ≈7.5pt: steps + ingredients */
-    --body-min-size: 13.5px;  /* ≈6.5pt: JS never shrinks body text below this */
+    --dish-size:     32px;    /* ≈15pt maximum; shrinks to keep the name on one line */
+    --dish-min-size: 20px;    /* below this the name wraps instead */
+    --sub-size:      21px;    /* ≈10pt italic subtitle / format */
+    --body-size:     14px;    /* ≈6.7pt: steps + ingredients */
+    --body-min-size: 12px;    /* ≈5.8pt: never shrinks below this */
 
     /* ---- Layout ---- */
     --margin-x:     21px;     /* ≈0.14 in left/right margin shared by every block */
-    --section-gap:  10px;
+    --section-gap:  18px;     /* space above Heat & Serve, Ingredients and the allergen box */
 
-    /* Set by JS (1 → smaller) only when content would overflow the label. */
-    --v2-body: 1;
+    /* Set by the app only when content would overflow the label. */
+    --v2-gap: 1;              /* spacing scale (tightens first) */
+    --v2-body: 1;             /* body text scale (shrinks second) */
 
     width: 450px;
     height: 600px;
@@ -51,50 +53,58 @@
 
 .label-v2 [hidden] { display: none !important; }
 
-/* ---- Header: logo left, format tag right ---- */
-.label-v2 .header { background: var(--sage); padding: 14px var(--margin-x) 4px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.label-v2 .logo { height: 26px; width: auto; display: block; }
-.label-v2 .tag { border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 9px; font-size: 13px; font-weight: 700; letter-spacing: .1em; white-space: nowrap; text-transform: uppercase; }
-.label-v2 .tag:empty { display: none; }
+/* ---- Header: logo (trimmed file, so its height is the mark itself) ---- */
+.label-v2 .header { background: var(--sage); padding: 14px var(--margin-x) 4px; display: flex; align-items: center; }
+.label-v2 .logo { height: 30px; width: auto; display: block; }
 
-/* ---- Dish name + subtitle (variable height) ---- */
-.label-v2 .titleblock { background: var(--sage); padding: 6px var(--margin-x) 10px; }
-.label-v2 .dish { font-size: var(--dish-size); font-weight: 800; line-height: 1.1; }
-.label-v2 .dishsub { font-style: italic; font-weight: 400; font-size: var(--sub-size); line-height: 1.15; color: var(--forest-ink); margin-top: 1px; }
-.label-v2 .dishsub:empty { display: none; }
+/* ---- Dish name, subtitle and format ("By the Quart") ---- */
+.label-v2 .titleblock { background: var(--sage); padding: 14px var(--margin-x) 18px; }
+.label-v2 .dish { font-size: var(--dish-size); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.label-v2 .dishsub,
+.label-v2 .format { font-style: italic; font-weight: 400; font-size: var(--sub-size); line-height: 1.15; color: var(--forest-ink); margin-top: 1px; }
+.label-v2 .dishsub:empty,
+.label-v2 .format:empty { display: none; }
 
-/* ---- Featuring local (shown only with verified hero data) ---- */
-.label-v2 .feature { background: var(--forest); color: #FFFFFF; padding: 7px var(--margin-x) 8px; }
-.label-v2 .feature .kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--forest-tint); text-transform: uppercase; }
-.label-v2 .feature .farm { font-size: 22px; font-weight: 800; line-height: 1.15; }
-.label-v2 .feature .town { font-size: 14.5px; color: var(--forest-tint); }
-.label-v2 .feature .town:empty { display: none; }
+/* ---- Small caps labels: HEAT & SERVE, INGREDIENTS, BEST BY, KEEP REFRIGERATED share one style ---- */
+.label-v2 .seclabel,
+.label-v2 .bestby .bl,
+.label-v2 .fridge .fl { font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--ink); }
+.label-v2 .seclabel { margin-bottom: 3px; }
 
-/* ---- Fallback row (no hero) ---- */
-.label-v2 .fallback { background: var(--fallback-bg); padding: 5px var(--margin-x); font-size: 15px; font-weight: 600; color: var(--forest-ink); }
+/* ---- Sections ---- */
+.label-v2 .section { padding: calc(var(--section-gap) * var(--v2-gap)) var(--margin-x) 0; }
 
-/* ---- Sections: heat & serve, ingredients ---- */
-.label-v2 .section { padding: calc(var(--section-gap) * var(--v2-body)) var(--margin-x) 0; }
-.label-v2 .seclabel { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--forest); margin-bottom: 3px; }
+/* Heat & serve: two columns, method name + icon in bold green */
 .label-v2 .cols { display: flex; gap: 14px; }
 .label-v2 .col { flex: 1; min-width: 0; }
-.label-v2 .colhead { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+.label-v2 .colhead { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 800; color: var(--forest); margin-bottom: 2px; }
 .label-v2 .colhead svg { flex: none; }
 .label-v2 .colhead .qual { font-weight: 500; color: var(--muted); font-size: 14px; }
 .label-v2 .steps { font-size: max(var(--body-min-size), calc(var(--body-size) * var(--v2-body))); line-height: 1.3; }
-.label-v2 .steps div { padding-left: 1.1em; text-indent: -1.1em; } /* hanging indent for "1." */
-.label-v2 .ing { font-size: max(var(--body-min-size), calc(var(--body-size) * var(--v2-body))); line-height: 1.3; }
-.label-v2 .ing .hero { font-weight: 800; color: var(--forest); }
+/* Steps are bullets; wrapped lines align with the text, not the bullet */
+.label-v2 .steps div { position: relative; padding-left: .85em; }
+.label-v2 .steps div::before { content: "\2022"; position: absolute; left: 0; }
 
-/* ---- Allergen box (hidden when Allergens is blank / None) ---- */
-.label-v2 .allergen { margin: calc(8px * var(--v2-body)) var(--margin-x) 0; border: 1.5px solid var(--ink); padding: 3px 7px; font-size: 15px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; text-align: left; }
+/* Ingredients; the local hero ingredient is bold green with a leaf, its "(source)" regular italic */
+.label-v2 .ing { font-size: max(var(--body-min-size), calc(var(--body-size) * var(--v2-body))); line-height: 1.3; }
+.label-v2 .ing .hero { color: var(--forest); font-weight: 800; }
+.label-v2 .ing .hero .source { font-weight: 400; font-style: italic; }
+.label-v2 .ing .hero svg { height: .85em; width: auto; vertical-align: -0.05em; margin-right: .2em; }
+
+/* ---- Allergen box (hidden when Allergens is blank / None) ----
+   The box hangs outside the margin by its padding + border, so its text lines up with the text above. */
+.label-v2 .allergen {
+    --box-pad: 7px; --box-border: 1.5px;
+    margin: calc(var(--section-gap) * var(--v2-gap)) calc(var(--margin-x) - var(--box-pad) - var(--box-border)) 0;
+    border: var(--box-border) solid var(--ink); padding: 3px var(--box-pad);
+    font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; text-align: left;
+}
 
 /* ---- Footer (anchored to the bottom) ---- */
-.label-v2 .footer { margin-top: auto; padding: calc(8px * var(--v2-body)) var(--margin-x) 10px; }
+.label-v2 .footer { margin-top: auto; padding: calc(8px * var(--v2-gap)) var(--margin-x) 10px; }
 .label-v2 .footrule { border-top: 1.5px solid var(--ink); padding-top: 5px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.label-v2 .bestby .bl,
-.label-v2 .fridge .fl { font-size: 12.5px; font-weight: 800; letter-spacing: .12em; }
-.label-v2 .bestby .bd { font-size: 22px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.label-v2 .bestby .bd { font-size: 18px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .label-v2 .fridge { text-align: right; }
-.label-v2 .fridge .fw { font-size: 15px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
-.label-v2 .company { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+.label-v2 .fridge .fw { font-size: 14px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
+/* Company line: font-size is the MINIMUM; the app grows it to fill the full width on one line */
+.label-v2 .company { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.3; white-space: nowrap; }

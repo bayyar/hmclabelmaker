@@ -1163,19 +1163,13 @@
                     <!-- NEW DESIGN: 3x4 portrait label (rendered by renderV2Label) -->
                     <div class="label-v2" id="labelPreviewV2">
                         <div class="header" data-bleed>
-                            <img class="logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black [RGB].png" alt="Hudson Meal Co" />
-                            <div class="tag" id="v2Tag"></div>
+                            <img class="logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black_Trimmed [RGB].png" alt="Hudson Meal Co" />
                         </div>
                         <div class="titleblock" data-bleed>
                             <div class="dish" id="v2Dish"></div>
                             <div class="dishsub" id="v2Subtitle"></div>
+                            <div class="format" id="v2Format"></div>
                         </div>
-                        <div class="feature" id="v2Feature" data-bleed>
-                            <div class="kicker" id="v2Kicker"></div>
-                            <div class="farm" id="v2Farm"></div>
-                            <div class="town" id="v2Town"></div>
-                        </div>
-                        <div class="fallback" id="v2Fallback" data-bleed>Cooked by hand in Kinderhook, NY</div>
                         <div class="section">
                             <div class="seclabel">HEAT &amp; SERVE</div>
                             <div class="cols">
@@ -1199,7 +1193,7 @@
                                 <div class="bestby"><div class="bl">BEST BY</div><div class="bd" id="v2BestBy"></div></div>
                                 <div class="fridge"><div class="fl">KEEP REFRIGERATED</div><div class="fw" id="v2NetWt"></div></div>
                             </div>
-                            <div class="company">Hudson Meal Co. LLC &middot; 86 Broad St, Kinderhook, NY 12106 &middot; hudsonmealco.com</div>
+                            <div class="company" id="v2Company">Hudson Meal Co. LLC &middot; 86 Broad St, Kinderhook, NY 12106 &middot; hudsonmealco.com</div>
                         </div>
                     </div>
                     <div class="v2-warning" id="v2Warning"></div>
@@ -2451,11 +2445,12 @@
          * exports the PDF.
          *
          * Optional sheet columns (any capitalisation, spaces or underscores):
-         *   hero_farm, hero_ingredient, hero_town, hero_verified  – featuring band
-         *   Format                                               – header tag, e.g. "By The Quart"
+         *   hero_farm, hero_ingredient, hero_verified  – highlight the local ingredient in Ingredients
+         *   Format                                     – line under the dish name, e.g. "By the Quart"
          *   Chef Method / Fast Method                            – override "Stovetop" / "Microwave" heads
          */
         const V2_ICONS = {
+            leaf: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.6 1.4C7 1.4 2.4 5 2.4 10.4c0 1.1.3 2.1.8 3L1.4 15.2l.9.9 1.8-1.8c.9.5 1.9.8 3 .8 5.6 0 7.5-5.6 7.5-13.7z"/></svg>',
             stovetop: '<svg width="17" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18v3a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V8z"/><path d="M1 8h22M7 4c0-1.5 1-1.5 1-3M12 4c0-1.5 1-1.5 1-3M17 4c0-1.5 1-1.5 1-3" stroke-linecap="round"/></svg>',
             microwave: '<svg width="16" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="14" rx="2"/><rect x="5" y="5" width="9" height="8"/><path d="M18 6h.01M18 10h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
             oven: '<svg width="15" height="15" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="18" height="18" rx="2"/><path d="M2 7h18"/><rect x="5.5" y="10" width="11" height="7" rx="1"/><path d="M6 4.5h.01M10 4.5h.01M14 4.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>'
@@ -2485,9 +2480,8 @@
         function v2Hero(dish) {
             const farm = v2Field(dish, 'hero_farm');
             const ingredient = v2Field(dish, 'hero_ingredient', 'hero_item');
-            const town = v2Field(dish, 'hero_town');
             const verified = v2IsChecked(v2Field(dish, 'hero_verified'));
-            return { farm, ingredient, town, show: !!(farm && ingredient && verified) };
+            return { farm, ingredient, show: !!((farm || ingredient) && verified) };
         }
 
         // Split on commas that are not inside parentheses
@@ -2502,23 +2496,27 @@
             return parts;
         }
 
+        // Highlight the local hero ingredient: leaf + bold green, with any "(source)"
+        // right after it, e.g. "Organic ground beef (Grimaldi Farm)", in regular italic.
         function v2IngredientsHTML(text, hero) {
             if (!hero.show) return v2Escape(text);
             const parts = v2SplitIngredients(text);
             const lower = parts.map(p => p.toLowerCase());
-            let idx = lower.findIndex(p => p.includes(hero.farm.toLowerCase()));
-            if (idx < 0) idx = lower.findIndex(p => p.includes(hero.ingredient.toLowerCase()));
+            let idx = hero.farm ? lower.findIndex(p => p.includes(hero.farm.toLowerCase())) : -1;
+            if (idx < 0 && hero.ingredient) idx = lower.findIndex(p => p.includes(hero.ingredient.toLowerCase()));
             return parts.map((p, i) => {
                 if (i !== idx) return v2Escape(p);
                 const lead = p.match(/^\s*/)[0];
-                return lead + '<span class="hero">' + v2Escape(p.trim()) + '</span>';
+                const m = p.trim().match(/^(.*?)\s*(\([^)]*\))\s*$/);
+                const body = m ? v2Escape(m[1]) + ' <span class="source">' + v2Escape(m[2]) + '</span>' : v2Escape(p.trim());
+                return lead + '<span class="hero">' + V2_ICONS.leaf + body + '</span>';
             }).join(',');
         }
 
         function v2Steps(text) {
             const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
             if (!lines.length) return '';
-            return lines.map((l, i) => '<div>' + (i + 1) + '. ' + v2Escape(l.replace(/^\d+[.)]\s*/, '')) + '</div>').join('');
+            return lines.map(l => '<div>' + v2Escape(l.replace(/^(\d+[.)]|[-•*])\s*/, '')) + '</div>').join('');
         }
 
         function v2ChefMethod(dish) {
@@ -2560,18 +2558,11 @@
             if (!$('labelPreviewV2') || !dish) return;
 
             const format = v2Field(dish, 'Format', 'Format Tag', 'Tag') || ((dish['By the Pound'] || '') === 'Yes' ? 'By the Pound' : '');
-            $('v2Tag').textContent = format;
             $('v2Dish').textContent = dish['Dish Name'] || '';
             $('v2Subtitle').textContent = dish['Dish Subtitle'] || '';
+            $('v2Format').textContent = format;
 
             const hero = v2Hero(dish);
-            $('v2Feature').hidden = !hero.show;
-            $('v2Fallback').hidden = hero.show;
-            if (hero.show) {
-                $('v2Kicker').textContent = 'Featuring local · ' + hero.ingredient;
-                $('v2Farm').textContent = hero.farm;
-                $('v2Town').textContent = hero.town ? (hero.town.includes(',') ? hero.town : hero.town + ', NY') : '';
-            }
 
             const chef = v2ChefMethod(dish), fast = v2FastMethod(dish);
             $('v2ChefHead').innerHTML = V2_ICONS[chef.icon] + ' ' + v2Escape(chef.name) + ' <span class="qual">best</span>';
@@ -2594,31 +2585,53 @@
             if (currentDesign() === 'new') fitV2Label();
         }
 
-        // Keep everything on the label: cap the title at 2 lines, then shrink body
-        // text and spacing (never below --body-min-size), then warn.
-        // down (never below 12px), then warn if it still doesn't fit.
+        // Fit the label (order matches templates/label-v2.css):
+        //  1. dish name shrinks to one line (--dish-size → --dish-min-size, wraps below that)
+        //  2. company line grows to fill the full width (CSS size is the minimum)
+        //  3. on overflow: spacing tightens first (--v2-gap), then body text (--v2-body)
+        function v2TextWidth(el) {
+            const r = document.createRange(); r.selectNodeContents(el);
+            return r.getBoundingClientRect().width;
+        }
+
         function fitV2Label() {
             const label = document.getElementById('labelPreviewV2');
             const dishEl = document.getElementById('v2Dish');
+            const companyEl = document.getElementById('v2Company');
             const warn = document.getElementById('v2Warning');
             if (!label || !label.offsetParent) return;
 
-            label.style.removeProperty('--dish-size');
+            label.style.setProperty('--v2-gap', '1');
             label.style.setProperty('--v2-body', '1');
             const css = getComputedStyle(label);
-            const baseDish = parseFloat(css.getPropertyValue('--dish-size')) || 32;
-            const minDish = parseFloat(css.getPropertyValue('--dish-min-size')) || 24;
-            const baseBody = parseFloat(css.getPropertyValue('--body-size')) || 15.5;
-            const minBody = parseFloat(css.getPropertyValue('--body-min-size')) || 13.5;
+            const maxDish = parseFloat(css.getPropertyValue('--dish-size')) || 32;
+            const minDish = parseFloat(css.getPropertyValue('--dish-min-size')) || 20;
+            const baseBody = parseFloat(css.getPropertyValue('--body-size')) || 14;
+            const minBody = parseFloat(css.getPropertyValue('--body-min-size')) || 12;
 
-            let dishSize = baseDish;
-            while (dishEl.offsetHeight > dishSize * 1.1 * 2 + 2 && dishSize > minDish) {
-                dishSize -= 1;
-                label.style.setProperty('--dish-size', dishSize + 'px');
+            // 1. Dish name on one line
+            dishEl.style.fontSize = ''; dishEl.style.whiteSpace = '';
+            const textW = v2TextWidth(dishEl), boxW = dishEl.getBoundingClientRect().width;
+            const dishSize = Math.floor(Math.min(maxDish, maxDish * boxW / textW) * 10) / 10;
+            if (dishSize < minDish) { dishEl.style.fontSize = minDish + 'px'; dishEl.style.whiteSpace = 'normal'; }
+            else dishEl.style.fontSize = dishSize + 'px';
+
+            // 2. Company line fills the width
+            if (companyEl) {
+                companyEl.style.fontSize = '';
+                const minCo = parseFloat(getComputedStyle(companyEl).fontSize);
+                const ratio = companyEl.getBoundingClientRect().width / v2TextWidth(companyEl);
+                companyEl.style.fontSize = Math.max(minCo, Math.floor(minCo * ratio * 10) / 10) + 'px';
             }
 
+            // 3. Overflow: spacing first, then body text
             const footer = label.querySelector('.footer');
             const overflows = () => footer.offsetTop + footer.offsetHeight > label.clientHeight + 0.5;
+            let gap = 1;
+            while (overflows() && gap > 0.3) {
+                gap = +(gap - 0.05).toFixed(2);
+                label.style.setProperty('--v2-gap', gap);
+            }
             let scale = 1;
             const minScale = Math.min(1, minBody / baseBody);
             while (overflows() && scale - 0.01 >= minScale) {
