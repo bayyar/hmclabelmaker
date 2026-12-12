@@ -42,6 +42,7 @@
     background: #FFFFFF;
     color: var(--ink);
     font-family: var(--font);
+    line-height: normal;      /* keep spacing identical wherever the label is shown */
     flex-direction: column;   /* display:flex is set by the app when this design is active */
     overflow: hidden;
     position: relative;
