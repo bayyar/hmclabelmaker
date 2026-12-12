@@ -6,7 +6,6 @@
     <title>Meal Label Generator</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700;800&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Serif+4:ital,wght@1,400;1,500&display=swap');
         
         * {
             margin: 0;
@@ -1030,7 +1029,7 @@
         }
 
         /* ============================================
-           V2 DESIGN — 4x6 portrait (Dec 2026 redesign)
+           NEW DESIGN — 3x4 portrait (Dec 2026 redesign)
            Sage header, forest "Featuring local" band,
            stacked sections, anchored footer.
            ============================================ */
@@ -1038,12 +1037,12 @@
         .label-v2 { display: none; }
         [data-design="new"] #labelPreview { display: none !important; }
         [data-design="new"] .label-v2.is-ready { display: flex; }
-        [data-design="new"] .loading-indicator { aspect-ratio: 2/3; max-width: 4in; }
+        [data-design="new"] .loading-indicator { aspect-ratio: 3/4; max-width: 450px; }
         .v2-warning { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; max-width: 4in; }
         .v2-warning.show { display: block; }
 
     </style>
-    <!-- V2 label template: edit this file to tweak the 4x6 design -->
+    <!-- V2 label template: edit this file to tweak the New (3x4 portrait) design -->
     <link rel="stylesheet" href="templates/label-v2.css">
 </head>
 <body data-design="new">
@@ -1054,8 +1053,8 @@
                 <div class="design-toggle-container">
                     <span class="design-toggle-label">Design:</span>
                     <select id="designSelect" class="design-select" onchange="switchDesign(this.value)">
-                        <option value="original">Original (3×4)</option>
-                        <option value="new" selected>New (4×6)</option>
+                        <option value="original">Original (4×3 landscape)</option>
+                        <option value="new" selected>New (3×4 portrait)</option>
                     </select>
                 </div>
                 <button class="nav-button" onclick="window.open('https://docs.google.com/spreadsheets/d/1UugIwrAyHXOAgBrQcU9zFwIEOYg9-baJdoGCWSMIJNk/edit?gid=0#gid=0', '_blank')">Edit CSV</button>
@@ -1161,7 +1160,7 @@
                     </div>
                     </div>
 
-                    <!-- V2 DESIGN: 4x6 portrait label (rendered by renderV2Label) -->
+                    <!-- NEW DESIGN: 3x4 portrait label (rendered by renderV2Label) -->
                     <div class="label-v2" id="labelPreviewV2">
                         <div class="header" data-bleed>
                             <img class="logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black [RGB].png" alt="Hudson Meal Co" />
@@ -2445,7 +2444,7 @@
 
 
         /*
-         * NEW DESIGN (4x6 portrait, formerly "V2")
+         * NEW DESIGN (3x4 portrait, 3in wide x 4in tall)
          *
          * Look & feel lives in templates/label-v2.css. This code only fills the
          * template with sheet data, decides hero vs. fallback, fits text, and
@@ -2595,7 +2594,8 @@
             if (currentDesign() === 'new') fitV2Label();
         }
 
-        // Keep everything on the 4x6: cap the title at 3 lines, then nudge body text
+        // Keep everything on the label: cap the title at 2 lines, then shrink body
+        // text and spacing (never below --body-min-size), then warn.
         // down (never below 12px), then warn if it still doesn't fit.
         function fitV2Label() {
             const label = document.getElementById('labelPreviewV2');
@@ -2606,11 +2606,13 @@
             label.style.removeProperty('--dish-size');
             label.style.setProperty('--v2-body', '1');
             const css = getComputedStyle(label);
-            const baseDish = parseFloat(css.getPropertyValue('--dish-size')) || 29;
-            const baseBody = parseFloat(css.getPropertyValue('--body-size')) || 12.5;
+            const baseDish = parseFloat(css.getPropertyValue('--dish-size')) || 32;
+            const minDish = parseFloat(css.getPropertyValue('--dish-min-size')) || 24;
+            const baseBody = parseFloat(css.getPropertyValue('--body-size')) || 15.5;
+            const minBody = parseFloat(css.getPropertyValue('--body-min-size')) || 13.5;
 
             let dishSize = baseDish;
-            while (dishEl.offsetHeight > dishSize * 1.08 * 3 + 2 && dishSize > 22) {
+            while (dishEl.offsetHeight > dishSize * 1.1 * 2 + 2 && dishSize > minDish) {
                 dishSize -= 1;
                 label.style.setProperty('--dish-size', dishSize + 'px');
             }
@@ -2618,14 +2620,14 @@
             const footer = label.querySelector('.footer');
             const overflows = () => footer.offsetTop + footer.offsetHeight > label.clientHeight + 0.5;
             let scale = 1;
-            const minScale = Math.min(1, 12 / baseBody);
+            const minScale = Math.min(1, minBody / baseBody);
             while (overflows() && scale - 0.01 >= minScale) {
                 scale = +(scale - 0.01).toFixed(2);
                 label.style.setProperty('--v2-body', scale);
             }
 
             if (overflows()) {
-                warn.textContent = 'This dish has too much text for the 4×6 label. Shorten the instructions or ingredients in the sheet.';
+                warn.textContent = 'This dish has too much text for the 3×4 label. Shorten the instructions or ingredients in the sheet.';
                 warn.classList.add('show');
             } else {
                 warn.classList.remove('show');
@@ -2649,7 +2651,7 @@
                 label.style.boxShadow = prevShadow;
 
                 const { jsPDF } = window.jspdf;
-                const bleed = 0.125, W = 4, H = 6;
+                const bleed = 0.125, W = 3, H = 4;
                 const pdf = new jsPDF({ orientation: 'portrait', unit: 'in', format: [W + bleed * 2, H + bleed * 2] });
 
                 // Extend each full-width band's colour into the bleed
