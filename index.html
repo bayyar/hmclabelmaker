@@ -1044,7 +1044,7 @@
     </style>
     <!-- Label template: edit templates/label-v2.css to tweak the New (3x4 portrait) design.
          Bump ?v= whenever that file changes, so browsers and GitHub Pages fetch the new copy. -->
-    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-12b">
+    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-12c">
 </head>
 <body data-design="new">
     <div class="app-container">
@@ -1164,7 +1164,7 @@
                     <!-- NEW DESIGN: 3x4 portrait label (rendered by renderV2Label) -->
                     <div class="label-v2" id="labelPreviewV2">
                         <div class="header" data-bleed>
-                            <img class="logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black_Trimmed [RGB].png" alt="Hudson Meal Co" />
+                            <img class="logo" id="v2Logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black_Trimmed [RGB].png" alt="Hudson Meal Co" />
                         </div>
                         <div class="titleblock" data-bleed>
                             <div class="dish" id="v2Dish"></div>
@@ -2561,6 +2561,14 @@
             if (!$('labelPreviewV2') || !dish) return;
 
             const format = v2Field(dish, 'Format', 'Format Tag', 'Tag');
+            // Dish colour from the sheet's Color column (same values as the Original design)
+            const color = (dish.Color || '').toString().trim().toLowerCase();
+            const known = ['green', 'orange', 'gray', 'red', 'blue'].includes(color) ? color : '';
+            $('labelPreviewV2').dataset.color = known;
+            const darkHeader = known && known !== 'gray';
+            $('v2Logo').src = darkHeader
+                ? 'images/logos/White Logo Suite/HMC_Horizontal Full Lockup_White_Trimmed [RGB].png'
+                : 'images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black_Trimmed [RGB].png';
             $('v2Dish').textContent = dish['Dish Name'] || '';
             $('v2Subtitle').textContent = dish['Dish Subtitle'] || '';
             $('v2Format').textContent = format;
@@ -2657,6 +2665,8 @@
             try {
                 updateLabelDisplay();
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const logo = document.getElementById('v2Logo');
+                if (logo && !logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
                 fitV2Label();
                 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 50)));
 
