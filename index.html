@@ -6,6 +6,7 @@
     <title>Meal Label Generator</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Serif+4:ital,wght@1,400;1,500&display=swap');
         
         * {
             margin: 0;
@@ -1419,7 +1420,23 @@
                 font-size: 8pt !important;
             }
         }
+
+        /* ============================================
+           V2 DESIGN — 4x6 portrait (Dec 2026 redesign)
+           Sage header, forest "Featuring local" band,
+           stacked sections, anchored footer.
+           ============================================ */
+        .design-select { width: auto; height: 34px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #334155; }
+        .label-v2 { display: none; }
+        [data-design="v2"] #labelPreview { display: none !important; }
+        [data-design="v2"] .label-v2.is-ready { display: flex; }
+        [data-design="v2"] .loading-indicator { aspect-ratio: 2/3; max-width: 4in; }
+        .v2-warning { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; max-width: 4in; }
+        .v2-warning.show { display: block; }
+
     </style>
+    <!-- V2 label template: edit this file to tweak the 4x6 design -->
+    <link rel="stylesheet" href="templates/label-v2.css">
 </head>
 <body data-design="new">
     <div class="app-container">
@@ -1428,11 +1445,11 @@
             <div class="header-actions">
                 <div class="design-toggle-container">
                     <span class="design-toggle-label">Design:</span>
-                    <label class="design-toggle">
-                        <input type="checkbox" id="designToggle" onchange="switchDesign()" checked>
-                        <span class="design-toggle-slider"></span>
-                    </label>
-                    <span class="design-label-text" id="designLabel">New</span>
+                    <select id="designSelect" class="design-select" onchange="switchDesign(this.value)">
+                        <option value="original">Original</option>
+                        <option value="new" selected>New (3×4)</option>
+                        <option value="v2">V2 · 4×6</option>
+                    </select>
                 </div>
                 <button class="nav-button" onclick="window.open('https://docs.google.com/spreadsheets/d/1UugIwrAyHXOAgBrQcU9zFwIEOYg9-baJdoGCWSMIJNk/edit?gid=0#gid=0', '_blank')">Edit CSV</button>
             </div>
@@ -1536,6 +1553,50 @@
                         </div>
                     </div>
                     </div>
+
+                    <!-- V2 DESIGN: 4x6 portrait label (rendered by renderV2Label) -->
+                    <div class="label-v2" id="labelPreviewV2">
+                        <div class="header" data-bleed>
+                            <img class="logo" src="images/logos/Black Logo Suite/HMC_Horizontal Full Lockup_Black [RGB].png" alt="Hudson Meal Co" />
+                            <div class="tag" id="v2Tag"></div>
+                        </div>
+                        <div class="titleblock" data-bleed>
+                            <div class="dish" id="v2Dish"></div>
+                            <div class="dishsub" id="v2Subtitle"></div>
+                        </div>
+                        <div class="feature" id="v2Feature" data-bleed>
+                            <div class="kicker" id="v2Kicker"></div>
+                            <div class="farm" id="v2Farm"></div>
+                            <div class="town" id="v2Town"></div>
+                        </div>
+                        <div class="fallback" id="v2Fallback" data-bleed>Cooked by hand in Kinderhook, NY</div>
+                        <div class="section">
+                            <div class="seclabel">HEAT &amp; SERVE</div>
+                            <div class="cols">
+                                <div class="col">
+                                    <div class="colhead" id="v2ChefHead"></div>
+                                    <div class="steps" id="v2ChefSteps"></div>
+                                </div>
+                                <div class="col">
+                                    <div class="colhead" id="v2FastHead"></div>
+                                    <div class="steps" id="v2FastSteps"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="section">
+                            <div class="seclabel">INGREDIENTS</div>
+                            <div class="ing" id="v2Ingredients"></div>
+                        </div>
+                        <div class="allergen" id="v2Allergen"></div>
+                        <div class="footer">
+                            <div class="footrule">
+                                <div class="bestby"><div class="bl">BEST BY</div><div class="bd" id="v2BestBy"></div></div>
+                                <div class="fridge"><div class="fl">KEEP REFRIGERATED</div><div class="fw" id="v2NetWt"></div></div>
+                            </div>
+                            <div class="company">Hudson Meal Co. LLC &middot; 86 Broad St, Kinderhook, NY 12106 &middot; hudsonmealco.com</div>
+                        </div>
+                    </div>
+                    <div class="v2-warning" id="v2Warning"></div>
                 </div>
             </div>
             
@@ -1631,47 +1692,28 @@
          * Switches between original and new label designs
          * Maintains synchronization between preview and print styles
          */
-        function switchDesign() {
-            const toggle = document.getElementById('designToggle');
-            const body = document.body;
-            const labelText = document.getElementById('designLabel');
+        function switchDesign(design) {
+            const select = document.getElementById('designSelect');
+            const value = ['original', 'new', 'v2'].includes(design) ? design : (select ? select.value : 'new');
+            if (select && select.value !== value) select.value = value;
+            document.body.setAttribute('data-design', value);
+            localStorage.setItem('hmcLabelDesign', value);
+
+            // Bottom row only exists in the "new" 3x4 design
             const bottomRowEl = document.querySelector('.cell-bottom-info');
-            
-            // Get current design state
-            const isNewDesign = toggle.checked;
-            const newDesignValue = isNewDesign ? 'new' : 'original';
-            const labelDisplay = isNewDesign ? 'New' : 'Original';
-            
-            // Update body data attribute to switch CSS styles
-            body.setAttribute('data-design', newDesignValue);
-            
-            // Show/hide bottom row based on design
-            if (bottomRowEl) {
-                if (isNewDesign) {
-                    bottomRowEl.style.display = 'grid';
-                } else {
-                    bottomRowEl.style.display = 'none';
-                }
-            }
-            
-            // Update label text
-            if (labelText) {
-                labelText.textContent = labelDisplay;
-            }
-            
-            // Re-apply branding and text fitting after design switch
-            // This ensures the label displays correctly with the new design
+            if (bottomRowEl) bottomRowEl.style.display = value === 'new' ? 'grid' : 'none';
+
+            // Re-render so fitting runs against the now-visible label
             if (filteredDishes.length > 0) {
-                applyBranding();
-                // Use requestAnimationFrame to ensure DOM has updated
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        fitTitleToRow();
-                    }, 50);
-                });
+                updateLabelDisplay();
+                requestAnimationFrame(() => setTimeout(() => fitTitleToRow(), 50));
             }
         }
-        
+
+        function currentDesign() {
+            return document.body.getAttribute('data-design') || 'new';
+        }
+
         /*
          * PDF-PREVIEW SYNCHRONIZATION SYSTEM
          * 
@@ -2065,12 +2107,15 @@
         function showLabel() {
             document.getElementById('loadingIndicator').style.display = 'none';
             document.getElementById('labelPreview').style.display = 'grid';
+            document.getElementById('labelPreviewV2').classList.add('is-ready');
+            if (currentDesign() === 'v2') fitV2Label();
         }
         
         // Show loading indicator and hide label
         function showLoading() {
             document.getElementById('loadingIndicator').style.display = 'flex';
             document.getElementById('labelPreview').style.display = 'none';
+            document.getElementById('labelPreviewV2').classList.remove('is-ready');
         }
         
         // Update label display with current dish data
@@ -2149,6 +2194,7 @@
             
             applyBranding();
             fitTitleToRow();
+            renderV2Label(dish, labelDateString);
             updateLabelCounter();
         }
         
@@ -2292,6 +2338,7 @@
         
         // Create PDF for a single dish
         async function createPDFForDish(dishData, bestByDate) {
+            if (currentDesign() === 'v2') return createV2PDFForDish(dishData);
             // Temporarily update the preview with this dish's data
             const originalIndex = currentLabelIndex;
             const originalDish = filteredDishes[currentLabelIndex];
@@ -2466,6 +2513,10 @@
             // Initialize with today's dates and load sheet data
         window.onload = async function() {
             
+            // Restore last-used design (Original / New / V2)
+            const savedDesign = localStorage.getItem('hmcLabelDesign');
+            if (savedDesign) switchDesign(savedDesign);
+
             // Show loading indicator initially
             showLoading();
             
@@ -2784,6 +2835,237 @@
                 FontSyncManager.applyFontSizes(titleSize, subtitleSize);
                 
             });
+        }
+
+
+        /*
+         * V2 DESIGN (4x6 portrait)
+         *
+         * Look & feel lives in templates/label-v2.css. This code only fills the
+         * template with sheet data, decides hero vs. fallback, fits text, and
+         * exports the PDF.
+         *
+         * Optional sheet columns (any capitalisation, spaces or underscores):
+         *   hero_farm, hero_ingredient, hero_town, hero_verified  – featuring band
+         *   Format                                               – header tag, e.g. "By The Quart"
+         *   Chef Method / Fast Method                            – override "Stovetop" / "Microwave" heads
+         */
+        const V2_ICONS = {
+            stovetop: '<svg width="17" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18v3a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V8z"/><path d="M1 8h22M7 4c0-1.5 1-1.5 1-3M12 4c0-1.5 1-1.5 1-3M17 4c0-1.5 1-1.5 1-3" stroke-linecap="round"/></svg>',
+            microwave: '<svg width="16" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="14" rx="2"/><rect x="5" y="5" width="9" height="8"/><path d="M18 6h.01M18 10h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
+            oven: '<svg width="15" height="15" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="18" height="18" rx="2"/><path d="M2 7h18"/><rect x="5.5" y="10" width="11" height="7" rx="1"/><path d="M6 4.5h.01M10 4.5h.01M14 4.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>'
+        };
+
+        // Look up a column by any spelling: "hero_farm", "Hero Farm", "HERO FARM"...
+        function v2Field(dish, ...names) {
+            const norm = k => k.toString().toLowerCase().replace(/[\s_\-]+/g, '');
+            const wanted = names.map(norm);
+            for (const key of Object.keys(dish || {})) {
+                if (wanted.includes(norm(key))) {
+                    const v = (dish[key] || '').toString().trim();
+                    if (v) return v;
+                }
+            }
+            return '';
+        }
+
+        function v2Escape(str) {
+            return str.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        }
+
+        function v2IsChecked(v) {
+            return /^(yes|y|true|x|✓|✔|checked|1|verified)$/i.test((v || '').trim());
+        }
+
+        function v2Hero(dish) {
+            const farm = v2Field(dish, 'hero_farm');
+            const ingredient = v2Field(dish, 'hero_ingredient', 'hero_item');
+            const town = v2Field(dish, 'hero_town');
+            const verified = v2IsChecked(v2Field(dish, 'hero_verified'));
+            return { farm, ingredient, town, show: !!(farm && ingredient && verified) };
+        }
+
+        // Split on commas that are not inside parentheses
+        function v2SplitIngredients(text) {
+            const parts = []; let depth = 0, cur = '';
+            for (const ch of text) {
+                if (ch === '(') depth++;
+                if (ch === ')') depth = Math.max(0, depth - 1);
+                if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += ch;
+            }
+            parts.push(cur);
+            return parts;
+        }
+
+        function v2IngredientsHTML(text, hero) {
+            if (!hero.show) return v2Escape(text);
+            const parts = v2SplitIngredients(text);
+            const lower = parts.map(p => p.toLowerCase());
+            let idx = lower.findIndex(p => p.includes(hero.farm.toLowerCase()));
+            if (idx < 0) idx = lower.findIndex(p => p.includes(hero.ingredient.toLowerCase()));
+            return parts.map((p, i) => {
+                if (i !== idx) return v2Escape(p);
+                const lead = p.match(/^\s*/)[0];
+                return lead + '<span class="hero">' + v2Escape(p.trim()) + '</span>';
+            }).join(',');
+        }
+
+        function v2Steps(text) {
+            const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return '';
+            return lines.map((l, i) => '<div>' + (i + 1) + '. ' + v2Escape(l.replace(/^\d+[.)]\s*/, '')) + '</div>').join('');
+        }
+
+        function v2ChefMethod(dish) {
+            const override = v2Field(dish, 'Chef Method');
+            const text = (override || dish['Chef Instructions'] || '').toLowerCase();
+            const icon = /oven|bake|broil|roast/.test(text) ? 'oven' : 'stovetop';
+            const name = override || (icon === 'oven' ? 'Oven' : 'Stovetop');
+            return { icon, name };
+        }
+
+        function v2FastMethod(dish) {
+            const override = v2Field(dish, 'Fast Method');
+            const name = override || 'Microwave';
+            return { icon: 'microwave', name };
+        }
+
+        // "2 lb" -> "Net Wt 2 lb (907 g)"; leaves values that already carry grams alone
+        function v2NetWeight(raw) {
+            let v = (raw || '').toString().trim().replace(/^net\s*w(eigh)?t\.?:?\s*/i, '');
+            if (!v || v === '-') return '';
+            if (/\(|\bg\b|grams?/i.test(v)) return 'Net Wt ' + v;
+            const lb = v.match(/([\d.]+)\s*(lb|lbs|pound|pounds)\b/i);
+            const oz = v.match(/([\d.]+)\s*(oz|ounce|ounces)\b/i);
+            const grams = (lb ? parseFloat(lb[1]) * 453.592 : 0) + (oz ? parseFloat(oz[1]) * 28.3495 : 0);
+            return 'Net Wt ' + v + (grams > 0 ? ' (' + Math.round(grams) + ' g)' : '');
+        }
+
+        // "2026-12-15" -> "TUE 12/15/26"
+        function v2BestBy(dateString) {
+            if (!dateString) return '';
+            const [y, m, d] = dateString.split('-').map(Number);
+            const date = new Date(y, (m || 1) - 1, d || 1);
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            return days[date.getDay()] + ' ' + String(m).padStart(2, '0') + '/' + String(d).padStart(2, '0') + '/' + String(y).slice(-2);
+        }
+
+        function renderV2Label(dish, labelDateString) {
+            const $ = id => document.getElementById(id);
+            if (!$('labelPreviewV2') || !dish) return;
+
+            const format = v2Field(dish, 'Format', 'Format Tag', 'Tag') || ((dish['By the Pound'] || '') === 'Yes' ? 'By the Pound' : '');
+            $('v2Tag').textContent = format;
+            $('v2Dish').textContent = dish['Dish Name'] || '';
+            $('v2Subtitle').textContent = dish['Dish Subtitle'] || '';
+
+            const hero = v2Hero(dish);
+            $('v2Feature').hidden = !hero.show;
+            $('v2Fallback').hidden = hero.show;
+            if (hero.show) {
+                $('v2Kicker').textContent = 'Featuring local · ' + hero.ingredient;
+                $('v2Farm').textContent = hero.farm;
+                $('v2Town').textContent = hero.town ? (hero.town.includes(',') ? hero.town : hero.town + ', NY') : '';
+            }
+
+            const chef = v2ChefMethod(dish), fast = v2FastMethod(dish);
+            $('v2ChefHead').innerHTML = V2_ICONS[chef.icon] + ' ' + v2Escape(chef.name) + ' <span class="qual">best</span>';
+            $('v2FastHead').innerHTML = V2_ICONS[fast.icon] + ' ' + v2Escape(fast.name) + ' <span class="qual">fast</span>';
+            $('v2ChefSteps').innerHTML = v2Steps(dish['Chef Instructions']);
+            $('v2FastSteps').innerHTML = v2Steps(dish['Fast Instructions']);
+            $('v2ChefHead').parentElement.hidden = !dish['Chef Instructions'];
+            $('v2FastHead').parentElement.hidden = !dish['Fast Instructions'];
+
+            $('v2Ingredients').innerHTML = v2IngredientsHTML(dish.Ingredients || '', hero);
+
+            const allergens = (dish.Allergens || '').trim();
+            const none = !allergens || /^(none|n\/a|-)$/i.test(allergens);
+            $('v2Allergen').hidden = none;
+            $('v2Allergen').textContent = none ? '' : (/^contains/i.test(allergens) ? allergens : 'Contains: ' + allergens);
+
+            $('v2BestBy').textContent = v2BestBy(labelDateString);
+            $('v2NetWt').textContent = v2NetWeight(dish['Net Wt'] || dish['Net Weight']);
+
+            if (currentDesign() === 'v2') fitV2Label();
+        }
+
+        // Keep everything on the 4x6: cap the title at 3 lines, then nudge body text
+        // down (never below 12px), then warn if it still doesn't fit.
+        function fitV2Label() {
+            const label = document.getElementById('labelPreviewV2');
+            const dishEl = document.getElementById('v2Dish');
+            const warn = document.getElementById('v2Warning');
+            if (!label || !label.offsetParent) return;
+
+            label.style.removeProperty('--dish-size');
+            label.style.setProperty('--v2-body', '1');
+            const css = getComputedStyle(label);
+            const baseDish = parseFloat(css.getPropertyValue('--dish-size')) || 29;
+            const baseBody = parseFloat(css.getPropertyValue('--body-size')) || 12.5;
+
+            let dishSize = baseDish;
+            while (dishEl.offsetHeight > dishSize * 1.08 * 3 + 2 && dishSize > 22) {
+                dishSize -= 1;
+                label.style.setProperty('--dish-size', dishSize + 'px');
+            }
+
+            const footer = label.querySelector('.footer');
+            const overflows = () => footer.offsetTop + footer.offsetHeight > label.clientHeight + 0.5;
+            let scale = 1;
+            const minScale = Math.min(1, 12 / baseBody);
+            while (overflows() && scale - 0.01 >= minScale) {
+                scale = +(scale - 0.01).toFixed(2);
+                label.style.setProperty('--v2-body', scale);
+            }
+
+            if (overflows()) {
+                warn.textContent = 'This dish has too much text for the 4×6 label. Shorten the instructions or ingredients in the sheet.';
+                warn.classList.add('show');
+            } else {
+                warn.classList.remove('show');
+            }
+        }
+
+        async function createV2PDFForDish(dishData) {
+            const originalIndex = currentLabelIndex;
+            const originalDish = filteredDishes[currentLabelIndex];
+            filteredDishes[currentLabelIndex] = dishData;
+            try {
+                updateLabelDisplay();
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                fitV2Label();
+                await new Promise(r => requestAnimationFrame(() => setTimeout(r, 50)));
+
+                const label = document.getElementById('labelPreviewV2');
+                const prevShadow = label.style.boxShadow;
+                label.style.boxShadow = 'none';
+                const canvas = await html2canvas(label, { scale: 4, useCORS: true, logging: false, backgroundColor: '#ffffff' });
+                label.style.boxShadow = prevShadow;
+
+                const { jsPDF } = window.jspdf;
+                const bleed = 0.125, W = 4, H = 6;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'in', format: [W + bleed * 2, H + bleed * 2] });
+
+                // Extend each full-width band's colour into the bleed
+                const pxPerIn = label.offsetWidth / W;
+                label.querySelectorAll('[data-bleed]').forEach(el => {
+                    if (el.hidden || !el.offsetHeight) return;
+                    const m = getComputedStyle(el).backgroundColor.match(/\d+(\.\d+)?/g);
+                    if (!m) return;
+                    const top = el.offsetTop / pxPerIn, h = el.offsetHeight / pxPerIn;
+                    const y = top <= 0.001 ? 0 : bleed + top;
+                    const height = top <= 0.001 ? h + bleed : h;
+                    pdf.setFillColor(+m[0], +m[1], +m[2]);
+                    pdf.rect(0, y, W + bleed * 2, height, 'F');
+                });
+
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', bleed, bleed, W, H);
+                return pdf.output('blob');
+            } finally {
+                filteredDishes[currentLabelIndex] = originalDish;
+                currentLabelIndex = originalIndex;
+                updateLabelDisplay();
+            }
         }
 
         // Visual validation system for PDF-preview sync

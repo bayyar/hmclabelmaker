@@ -1,0 +1,99 @@
+/* ==========================================================================
+   HUDSON MEAL CO — V2 LABEL TEMPLATE (4 x 6 in, portrait)
+   --------------------------------------------------------------------------
+   This file is the whole look of the V2 label. Edit freely:
+     • Colours, fonts and sizes live in the variables right below.
+     • Class names match the label-template-v2.html mockup, so rules from the
+       mockup can be pasted in under `.label-v2`.
+   The label is drawn at 96 px = 1 in, so px values are exact print sizes
+   (e.g. 12px = 1/8 in = 9 pt).
+   Bands marked `data-bleed` in index.html (header, title block, featuring
+   row, fallback row) automatically extend their background into the 1/8 in
+   PDF bleed, so a colour change here carries through to the PDF.
+   ========================================================================== */
+
+.label-v2 {
+    /* ---- Palette ---- */
+    --ink:          #1E2A23;  /* main text, rules, allergen box */
+    --sage:         #C2CCC5;  /* header + title block */
+    --forest:       #2E4A3A;  /* "local" colour: featuring band, section labels, hero ingredient */
+    --forest-ink:   #33503F;  /* subtitle, fallback row text */
+    --forest-tint:  #D3E2CC;  /* small text on the forest band */
+    --fallback-bg:  #E6EBE7;  /* "Cooked by hand in Kinderhook" row */
+    --muted:        #4A5550;  /* company line, "best"/"fast" qualifiers */
+
+    /* ---- Type ---- */
+    --font-sans:    'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --font-serif:   'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --dish-size:    29px;     /* JS shrinks this if a title runs past 3 lines */
+    --sub-size:     17px;
+    --body-size:    12.5px;   /* steps + ingredients */
+
+    /* ---- Layout ---- */
+    --margin-x:     20px;     /* left/right margin shared by every block */
+    --section-gap:  10px;
+
+    /* Set by JS (1 → ~0.9) only when content would overflow the label. */
+    --v2-body: 1;
+
+    width: 4in;
+    height: 6in;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    flex-direction: column;   /* display:flex is set by the app when V2 is active */
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 1px 6px rgba(0,0,0,.18);
+}
+
+.label-v2 [hidden] { display: none !important; }
+
+/* ---- Header: logo left, format tag right ---- */
+.label-v2 .header { background: var(--sage); padding: 14px var(--margin-x) 6px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.label-v2 .logo { height: 30px; width: auto; display: block; }
+.label-v2 .tag { border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; }
+.label-v2 .tag:empty { display: none; }
+
+/* ---- Dish name + subtitle (variable height) ---- */
+.label-v2 .titleblock { background: var(--sage); padding: 8px var(--margin-x) 13px; }
+.label-v2 .dish { font-size: var(--dish-size); font-weight: 800; line-height: 1.08; letter-spacing: -.01em; }
+.label-v2 .dishsub { font-family: var(--font-serif); font-style: italic; font-size: var(--sub-size); line-height: 1.2; color: var(--forest-ink); margin-top: 3px; }
+.label-v2 .dishsub:empty { display: none; }
+
+/* ---- Featuring local (shown only with verified hero data) ---- */
+.label-v2 .feature { background: var(--forest); color: #FFFFFF; padding: 9px var(--margin-x) 10px; }
+.label-v2 .feature .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--forest-tint); text-transform: uppercase; }
+.label-v2 .feature .farm { font-size: 20px; font-weight: 800; margin-top: 1px; line-height: 1.15; }
+.label-v2 .feature .town { font-size: 12.5px; color: var(--forest-tint); margin-top: 1px; }
+.label-v2 .feature .town:empty { display: none; }
+
+/* ---- Fallback row (no hero) ---- */
+.label-v2 .fallback { background: var(--fallback-bg); padding: 8px var(--margin-x); font-size: 13px; font-weight: 600; color: var(--forest-ink); }
+
+/* ---- Sections: heat & serve, ingredients ---- */
+.label-v2 .section { padding: calc(var(--section-gap) * var(--v2-body)) var(--margin-x) 0; }
+.label-v2 .seclabel { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--forest); margin-bottom: 5px; }
+.label-v2 .cols { display: flex; gap: 16px; }
+.label-v2 .col { flex: 1; min-width: 0; }
+.label-v2 .colhead { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+.label-v2 .colhead svg { flex: none; }
+.label-v2 .colhead .qual { font-weight: 600; color: var(--muted); font-size: 12px; }
+.label-v2 .steps { font-size: calc(var(--body-size) * var(--v2-body)); line-height: 1.38; }
+.label-v2 .steps div { padding-left: 1.1em; text-indent: -1.1em; } /* hanging indent for "1." */
+.label-v2 .ing { font-size: calc(var(--body-size) * var(--v2-body)); line-height: 1.45; }
+.label-v2 .ing .hero { font-weight: 800; color: var(--forest); }
+
+/* ---- Allergen box (hidden when Allergens is blank / None) ---- */
+.label-v2 .allergen { margin: calc(9px * var(--v2-body)) var(--margin-x) 0; border: 1.5px solid var(--ink); padding: 6px 8px; font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; text-align: left; }
+.label-v2 .allergen[hidden] { display: none; }
+
+/* ---- Footer (anchored to the bottom) ---- */
+.label-v2 .footer { margin-top: auto; padding: 10px var(--margin-x) 12px; }
+.label-v2 .footrule { border-top: 1.5px solid var(--ink); padding-top: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.label-v2 .bestby .bl,
+.label-v2 .fridge .fl { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
+.label-v2 .bestby .bd { font-size: 20px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
+.label-v2 .fridge { text-align: right; }
+.label-v2 .fridge .fw { font-size: 13px; font-weight: 600; margin-top: 3px; white-space: nowrap; }
+.label-v2 .company { font-size: 11.5px; color: var(--muted); margin-top: 7px; line-height: 1.4; }
