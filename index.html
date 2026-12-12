@@ -414,35 +414,6 @@
             }
         }
         
-        /* Design System Architecture
-         * Uses data-design attribute on body to switch between designs
-         * data-design="original" = frozen original design
-         * data-design="new" = new design (currently identical, ready for modifications)
-         */
-        
-        /* Label Styles - 3x4 Grid System - ORIGINAL DESIGN */
-        [data-design="original"] .label {
-            width: 100%;
-            max-width: 600px;
-            height: auto;
-            aspect-ratio: 4/3;
-            background: white;
-            padding: 0;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 30% 30% 40%;
-            grid-template-rows: 0.6fr 2.4fr; /* Top row 20%, bottom area 80% */
-            gap: 0;
-            position: relative;
-            font-family: 'Karla', sans-serif;
-            box-sizing: border-box;
-            /* No border for preview - clean appearance */
-            border: none;
-            box-shadow: none;
-            outline: none;
-            z-index: 10;
-        }
-        
         .loading-indicator {
             display: flex;
             flex-direction: column;
@@ -477,71 +448,6 @@
             color: #666;
             font-size: 16px;
             font-weight: 500;
-        }
-        
-        /* Bleed area - extends beyond trim for professional printing - ORIGINAL DESIGN */
-        [data-design="original"] .label::before {
-            content: '';
-            position: absolute;
-            top: -0.125in; /* 1/8" bleed */
-            left: -0.125in;
-            right: -0.125in;
-            bottom: -0.125in;
-            background: white;
-            z-index: -2;
-            border-radius: 0;
-            /* Dotted border for bleed area */
-            border: 1px dotted #000;
-            /* Ensure this doesn't cover the main border */
-            pointer-events: none;
-        }
-        
-        /* Bleed area background for top row - extends brand color to bleed edges - ORIGINAL DESIGN */
-        [data-design="original"] .label::after {
-            content: '';
-            position: absolute;
-            top: -0.125in;
-            left: -0.125in;
-            right: -0.125in;
-            height: calc(20% + 0.125in); /* Top row height + bleed */
-            background: var(--brand-bg, var(--color-green));
-            z-index: -1;
-            pointer-events: none;
-        }
-        
-        /* Grid lines overlay - ORIGINAL DESIGN */
-        [data-design="original"] .grid-guides {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            pointer-events: none;
-            display: none;
-            z-index: 5;
-            /* Light red grid lines */
-            background-image:
-                /* Vertical lines */
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                /* Horizontal line at 20% */
-                linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px);
-            background-repeat: no-repeat;
-            background-size: 100% 100%, 100% 100%, 100% 100%;
-            background-position: 30% 0, 60% 0, 0 20%;
-        }
-        [data-design="original"] .label.show-grid .grid-guides { display: block; }
-        
-        /* Crop marks at corners of 3x4 border - ORIGINAL DESIGN */
-        [data-design="original"] .crop-marks {
-            position: absolute;
-            top: -0.125in;
-            left: -0.125in;
-            right: -0.125in;
-            bottom: -0.125in;
-            pointer-events: none;
-            z-index: 10;
-            display: none;
         }
         
         .crop-marks::before {
@@ -588,27 +494,176 @@
             border-right: 2px solid #000;
         }
         
+        /* Print styles - ORIGINAL DESIGN */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .app-header, .controls-section, .preview-section h2 {
+                display: none !important;
+            }
+            
+            .main-layout {
+                display: block;
+            }
+            
+            .preview-section {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            /* Ensure on-screen transforms do not affect print */
+            .scale-wrapper {
+                transform: none !important;
+            }
+        }
+        
+        /* ============================================
+           ORIGINAL DESIGN STYLES (3x4 landscape)
+           ============================================ */
+        
+        /* Label Styles - 3x4 Grid System - ORIGINAL DESIGN */
+        [data-design="original"] .label {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            aspect-ratio: 4/3;
+            background: white;
+            padding: 0;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr; /* Equal thirds for each column */
+            grid-template-rows: 0.75fr 1.95fr 0.3fr; /* Top row taller, middle content, bottom row (footnote) */
+            gap: 0;
+            position: relative;
+            font-family: 'Karla', sans-serif;
+            box-sizing: border-box;
+            border: none;
+            box-shadow: none;
+            outline: none;
+            z-index: 10;
+        }
+        
+        /* Bleed area - extends beyond trim for professional printing - ORIGINAL DESIGN */
+        [data-design="original"] .label::before {
+            content: '';
+            position: absolute;
+            top: -0.125in; /* 1/8" bleed */
+            left: -0.125in;
+            right: -0.125in;
+            bottom: -0.125in;
+            background: white;
+            z-index: -2;
+            border-radius: 0;
+            border: 1px dotted #000;
+            pointer-events: none;
+        }
+        
+        /* Bleed area background for top row - extends brand color to bleed edges - ORIGINAL DESIGN */
+        [data-design="original"] .label::after {
+            content: '';
+            position: absolute;
+            top: -0.125in;
+            left: -0.125in;
+            right: -0.125in;
+            height: calc(25% + 0.125in); /* Top row height (25% of grid) + bleed */
+            background: var(--brand-bg, var(--color-green));
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        /* Grid lines overlay - ORIGINAL DESIGN */
+        [data-design="original"] .grid-guides {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            display: none;
+            z-index: 5;
+            background-image:
+                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px);
+            background-repeat: no-repeat;
+            background-size: 100% 100%, 100% 100%, 100% 100%;
+            background-position: 30% 0, 60% 0, 0 20%;
+        }
+        [data-design="original"] .label.show-grid .grid-guides { display: block; }
+        
+        /* Crop marks at corners of 3x4 border - ORIGINAL DESIGN */
+        [data-design="original"] .crop-marks {
+            position: absolute;
+            top: -0.125in;
+            left: -0.125in;
+            right: -0.125in;
+            bottom: -0.125in;
+            pointer-events: none;
+            z-index: 10;
+            display: none;
+        }
+        
+        [data-design="original"] .crop-marks::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0.125in;
+            height: 0.125in;
+            border-top: 2px solid #000;
+            border-left: 2px solid #000;
+        }
+        
+        [data-design="original"] .crop-marks::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0.125in;
+            height: 0.125in;
+            border-top: 2px solid #000;
+            border-right: 2px solid #000;
+        }
+        
+        [data-design="original"] .crop-marks .bottom-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0.125in;
+            height: 0.125in;
+            border-bottom: 2px solid #000;
+            border-left: 2px solid #000;
+        }
+        
+        [data-design="original"] .crop-marks .bottom-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0.125in;
+            height: 0.125in;
+            border-bottom: 2px solid #000;
+            border-right: 2px solid #000;
+        }
+        
         [data-design="original"] .label.show-grid .crop-marks { display: block; }
 
         /* Comprehensive grid guide overlay - ORIGINAL DESIGN */
         [data-design="original"] .grid-guides {
             position: absolute;
-            /* align guides with the content area (inside padding) */
             top: 0.15in; left: 0.15in; right: 0.15in; bottom: 0.15in;
             pointer-events: none;
             display: none;
-            /* All column and row dividers */
             background-image:
-                /* Column dividers at 30% and 60% */
                 linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
                 linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                /* Row dividers at ~33% and 66% of remaining rows */
                 linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px);
             background-repeat: no-repeat;
             background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
             background-position: 30% 0, 60% 0, 0 calc(0.6fr / (0.6fr + 1.2fr + 1.2fr) * 100%), 0 calc((0.6fr + 1.2fr) / (0.6fr + 1.2fr + 1.2fr) * 100%);
-            /* Outer border */
             outline: 1px solid rgba(255,0,0,0.3);
         }
         [data-design="original"] .label.show-grid .grid-guides { display: block; }
@@ -621,7 +676,7 @@
             display: flex;
             align-items: stretch;
             justify-content: flex-start;
-            padding: 8px;
+            padding: 16px 8px; /* Increased vertical padding from 8px to 16px */
             background: transparent;
             gap: 10px;
             min-height: 0;
@@ -631,7 +686,6 @@
         [data-design="original"] .cell-1::before {
             content: '';
             position: absolute;
-            /* Extend background to bleed area edges */
             top: -0.125in;
             left: -0.125in;
             right: -0.125in;
@@ -667,18 +721,18 @@
         
         [data-design="original"] .cell-3 .label-text {
             font-weight: 700;
-            font-size: 0.875em; /* 7pt equivalent for screen, maintains 7pt minimum for print */
+            font-size: 0.875em;
         }
         
         [data-design="original"] .cell-3 .date-value {
-            font-size: 0.875em; /* 7pt equivalent for screen, maintains 7pt minimum for print */
+            font-size: 0.875em;
             font-weight: 400;
         }
         
         [data-design="original"] .cell-3 .weight-text {
             font-weight: 400;
             margin-top: 2px;
-            font-size: 0.875em; /* 7pt equivalent for screen, maintains 7pt minimum for print */
+            font-size: 0.875em;
         }
         
         [data-design="original"] .cell-3 .weight-label {
@@ -694,8 +748,8 @@
             flex: 1 1 auto;
             overflow-x: hidden; /* Only clip horizontal overflow */
             overflow-y: visible; /* Allow descenders to show */
-            text-align: left; /* left align the title text */
-            padding: 0; /* Remove padding to align with top of logo */
+            text-align: left;
+            padding: 0;
         }
 
         [data-design="original"] .brand-title h4 {
@@ -705,9 +759,8 @@
             color: inherit;
             white-space: nowrap;
             overflow: visible; /* Allow descenders to show */
-            margin-top: -2px; /* Align top with logo */
+            margin-top: -2px;
             padding-bottom: 2px; /* Extra space for descenders */
-            /* Removed text-overflow: ellipsis to allow text scaling */
         }
 
         [data-design="original"] .brand-title .dish-subtitle {
@@ -719,7 +772,6 @@
             white-space: nowrap;
             overflow: visible; /* Allow descenders to show */
             padding-bottom: 2px; /* Extra space for descenders */
-            /* Removed text-overflow: ellipsis to allow text scaling */
         }
         
         /* Cells 6, 9 - Ingredients and Info (merged) - ORIGINAL DESIGN */
@@ -730,24 +782,41 @@
             flex-direction: column;
             line-height: 1.3;
             padding: 12px 12px 0 12px; /* No bottom padding */
-            background: transparent; /* Remove gray background */
+            background: transparent;
             overflow: hidden;
-            font-size: 0.875em; /* Relative size for preview scaling */
-            border: none; /* Remove border */
-            border-radius: 0; /* Remove border radius */
-            margin: 0; /* Remove margin for proper alignment */
-            border-left: 2px solid #ddd; /* Add vertical line separator */
-            margin-left: 8px; /* Add some space from the separator */
+            font-size: 1em; /* Larger relative size to match 8pt print (vs 7pt original) */
+            border: none;
+            border-radius: 0;
+            margin: 0;
+            margin-left: 8px;
+            position: relative;
+        }
+        
+        /* Vertical divider line aligned with bottom of colored header block - ORIGINAL DESIGN */
+        [data-design="original"] .cell-6-9::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ddd;
+        }
+        
+        /* Hide meta-block and company-info from cell-6-9 in new design (moved to bottom row) */
+        [data-design="original"] .cell-6-9 .meta-block,
+        [data-design="original"] .cell-6-9 .company-info {
+            display: none;
         }
         
         [data-design="original"] .cell-6-9 .ingredients-label {
             font-weight: 700;
-            margin-bottom: 4px; /* Consistent spacing */
+            margin-bottom: 4px;
         }
         
         [data-design="original"] .ingredients-list {
             color: #333;
-            margin-bottom: 8px; /* Consistent spacing */
+            margin-bottom: 8px;
             line-height: 1.3;
             font-weight: 400;
         }
@@ -755,8 +824,8 @@
         [data-design="original"] .allergens-section {
             padding-top: 6px;
             border-top: 1px solid #ddd;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 8px; /* Increased padding-bottom to match margin-top for better spacing */
+            border-bottom: none; /* Removed gray line below allergens in new design */
+            padding-bottom: 8px;
         }
         
         [data-design="original"] .allergens-label {
@@ -773,11 +842,11 @@
         }
         
         [data-design="original"] .meta-block {
-            padding: 8px 0; /* 8px vertical padding for the entire meta block */
+            padding: 8px 0;
         }
         
         [data-design="original"] .meta-row {
-            padding: 2px 0; /* 2px vertical padding for Best By and Net Weight */
+            padding: 2px 0;
         }
         
         [data-design="original"] .allergens-text {
@@ -791,13 +860,13 @@
             border-top: 1px solid #ddd;
             color: #444;
             font-weight: 400;
-            font-size: 0.85em; /* Slightly smaller than instructions/ingredients */
+            font-size: 0.85em;
         }
         
         [data-design="original"] .company-name {
             font-weight: 600;
             margin-bottom: 2px;
-            font-size: 0.85em; /* Slightly smaller than instructions/ingredients */
+            font-size: 0.85em;
         }
         
         /* Cells 7-8 - Heating Instructions - ORIGINAL DESIGN */
@@ -808,7 +877,7 @@
             grid-template-columns: 1fr 1fr;
             gap: 12px;
             padding: 12px 8px 0 8px; /* No bottom padding */
-            font-size: 0.875em; /* Relative size for preview scaling */
+            font-size: 1em; /* Larger relative size to match 8pt print (vs 7pt original) */
         }
         
         [data-design="original"] .chef-instructions, [data-design="original"] .fast-instructions {
@@ -836,464 +905,8 @@
             margin-bottom: 2px;
         }
         
-        /* Print styles - ORIGINAL DESIGN */
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-            
-            .app-header, .controls-section, .preview-section h2 {
-                display: none !important;
-            }
-            
-            .main-layout {
-                display: block;
-            }
-            
-            .preview-section {
-                box-shadow: none;
-                padding: 0;
-            }
-            
-            [data-design="original"] .label {
-                border: none !important; /* Remove black border for printing */
-                page-break-after: always;
-                width: 4.5in !important; /* Include bleed in print */
-                height: 3.5in !important;
-            }
-            
-            /* Preserve JavaScript-applied font sizes for print/PDF - ORIGINAL DESIGN */
-            [data-design="original"] .brand-title h4 {
-                font-size: inherit !important; /* Use JavaScript-applied size */
-            }
-            
-            [data-design="original"] .brand-title .dish-subtitle {
-                font-size: inherit !important; /* Use JavaScript-applied size */
-            }
-            
-            /* Fallback sizes if JavaScript doesn't apply - ORIGINAL DESIGN */
-            [data-design="original"] .brand-title h4:not([style*="font-size"]) {
-                font-size: 28pt !important;
-            }
-            
-            [data-design="original"] .brand-title .dish-subtitle:not([style*="font-size"]) {
-                font-size: 20pt !important;
-            }
-            
-            [data-design="original"] .cell-3 .label-text,
-            [data-design="original"] .cell-3 .date-value,
-            [data-design="original"] .cell-3 .weight-text {
-                font-size: 7pt !important;
-            }
-            
-            [data-design="original"] .cell-6-9 {
-                font-size: 7pt !important; /* All child elements inherit this font size */
-            }
-            
-            [data-design="original"] .company-info,
-            [data-design="original"] .company-name {
-                font-size: 6pt !important;
-            }
-            
-            [data-design="original"] .cell-7-8 {
-                font-size: 7pt !important; /* All child elements inherit this font size */
-            }
-            
-            /* Ensure on-screen transforms do not affect print */
-            .scale-wrapper {
-                transform: none !important;
-            }
-        }
-        
-        /* ============================================
-           NEW DESIGN STYLES (Currently identical to original)
-           Ready for modifications
-           ============================================ */
-        
-        /* Label Styles - 3x4 Grid System - NEW DESIGN */
-        [data-design="new"] .label {
-            width: 100%;
-            max-width: 600px;
-            height: auto;
-            aspect-ratio: 4/3;
-            background: white;
-            padding: 0;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr; /* Equal thirds for each column */
-            grid-template-rows: 0.75fr 1.95fr 0.3fr; /* Top row taller, middle content, bottom row (footnote) */
-            gap: 0;
-            position: relative;
-            font-family: 'Karla', sans-serif;
-            box-sizing: border-box;
-            border: none;
-            box-shadow: none;
-            outline: none;
-            z-index: 10;
-        }
-        
-        /* Bleed area - extends beyond trim for professional printing - NEW DESIGN */
-        [data-design="new"] .label::before {
-            content: '';
-            position: absolute;
-            top: -0.125in; /* 1/8" bleed */
-            left: -0.125in;
-            right: -0.125in;
-            bottom: -0.125in;
-            background: white;
-            z-index: -2;
-            border-radius: 0;
-            border: 1px dotted #000;
-            pointer-events: none;
-        }
-        
-        /* Bleed area background for top row - extends brand color to bleed edges - NEW DESIGN */
-        [data-design="new"] .label::after {
-            content: '';
-            position: absolute;
-            top: -0.125in;
-            left: -0.125in;
-            right: -0.125in;
-            height: calc(25% + 0.125in); /* Top row height (25% of grid) + bleed */
-            background: var(--brand-bg, var(--color-green));
-            z-index: -1;
-            pointer-events: none;
-        }
-        
-        /* Grid lines overlay - NEW DESIGN */
-        [data-design="new"] .grid-guides {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            pointer-events: none;
-            display: none;
-            z-index: 5;
-            background-image:
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px);
-            background-repeat: no-repeat;
-            background-size: 100% 100%, 100% 100%, 100% 100%;
-            background-position: 30% 0, 60% 0, 0 20%;
-        }
-        [data-design="new"] .label.show-grid .grid-guides { display: block; }
-        
-        /* Crop marks at corners of 3x4 border - NEW DESIGN */
-        [data-design="new"] .crop-marks {
-            position: absolute;
-            top: -0.125in;
-            left: -0.125in;
-            right: -0.125in;
-            bottom: -0.125in;
-            pointer-events: none;
-            z-index: 10;
-            display: none;
-        }
-        
-        [data-design="new"] .crop-marks::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 0.125in;
-            height: 0.125in;
-            border-top: 2px solid #000;
-            border-left: 2px solid #000;
-        }
-        
-        [data-design="new"] .crop-marks::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 0.125in;
-            height: 0.125in;
-            border-top: 2px solid #000;
-            border-right: 2px solid #000;
-        }
-        
-        [data-design="new"] .crop-marks .bottom-left {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0.125in;
-            height: 0.125in;
-            border-bottom: 2px solid #000;
-            border-left: 2px solid #000;
-        }
-        
-        [data-design="new"] .crop-marks .bottom-right {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            width: 0.125in;
-            height: 0.125in;
-            border-bottom: 2px solid #000;
-            border-right: 2px solid #000;
-        }
-        
-        [data-design="new"] .label.show-grid .crop-marks { display: block; }
-
-        /* Comprehensive grid guide overlay - NEW DESIGN */
-        [data-design="new"] .grid-guides {
-            position: absolute;
-            top: 0.15in; left: 0.15in; right: 0.15in; bottom: 0.15in;
-            pointer-events: none;
-            display: none;
-            background-image:
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to right, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,0,0,0.3) 0%, rgba(255,0,0,0.3) 1px, transparent 1px);
-            background-repeat: no-repeat;
-            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-            background-position: 30% 0, 60% 0, 0 calc(0.6fr / (0.6fr + 1.2fr + 1.2fr) * 100%), 0 calc((0.6fr + 1.2fr) / (0.6fr + 1.2fr + 1.2fr) * 100%);
-            outline: 1px solid rgba(255,0,0,0.3);
-        }
-        [data-design="new"] .label.show-grid .grid-guides { display: block; }
-
-        
-        /* Cell 1 - Logo (spans all columns in row 1) - NEW DESIGN */
-        [data-design="new"] .cell-1 {
-            grid-column: 1 / 4;
-            grid-row: 1;
-            display: flex;
-            align-items: stretch;
-            justify-content: flex-start;
-            padding: 16px 8px; /* Increased vertical padding from 8px to 16px */
-            background: transparent;
-            gap: 10px;
-            min-height: 0;
-            position: relative;
-            z-index: 1;
-        }
-        [data-design="new"] .cell-1::before {
-            content: '';
-            position: absolute;
-            top: -0.125in;
-            left: -0.125in;
-            right: -0.125in;
-            bottom: 0;
-            background: var(--brand-bg, var(--color-green));
-            z-index: -1;
-        }
-        [data-design="new"] .cell-1 > * { position: relative; z-index: 2; }
-        
-        [data-design="new"] .logo-container {
-            height: 100%;
-            display: flex;
-            align-items: stretch;
-        }
-        
-        [data-design="new"] .logo-container img {
-            height: 100%;
-            width: auto;
-            object-fit: contain;
-            display: block;
-            transform: scale(1.2); /* Increase logo size by 20% */
-        }
-        
-        /* Cell 2 - Empty/Company Info - NEW DESIGN */
-        [data-design="new"] .cell-2 { display: none; }
-        
-        /* Cell 3 - Best By and Weight - NEW DESIGN */
-        [data-design="new"] .cell-3 { display: none; }
-        
-        [data-design="new"] .cell-3 .date-item {
-            margin-bottom: 4px;
-        }
-        
-        [data-design="new"] .cell-3 .label-text {
-            font-weight: 700;
-            font-size: 0.875em;
-        }
-        
-        [data-design="new"] .cell-3 .date-value {
-            font-size: 0.875em;
-            font-weight: 400;
-        }
-        
-        [data-design="new"] .cell-3 .weight-text {
-            font-weight: 400;
-            margin-top: 2px;
-            font-size: 0.875em;
-        }
-        
-        [data-design="new"] .cell-3 .weight-label {
-            font-weight: 700;
-        }
-        
-        /* Title next to logo in row 1 - NEW DESIGN */
-        [data-design="new"] .brand-title {
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            color: #fff;
-            flex: 1 1 auto;
-            overflow-x: hidden; /* Only clip horizontal overflow */
-            overflow-y: visible; /* Allow descenders to show */
-            text-align: left;
-            padding: 0;
-        }
-
-        [data-design="new"] .brand-title h4 {
-            font-size: 28pt; /* JavaScript will override for scaling */
-            font-weight: 800;
-            line-height: 1.1; /* Provide space for descenders */
-            color: inherit;
-            white-space: nowrap;
-            overflow: visible; /* Allow descenders to show */
-            margin-top: -2px;
-            padding-bottom: 2px; /* Extra space for descenders */
-        }
-
-        [data-design="new"] .brand-title .dish-subtitle {
-            font-size: 20pt; /* JavaScript will override for scaling */
-            font-weight: 400;
-            font-style: italic;
-            line-height: 1.1; /* Provide space for descenders */
-            color: inherit;
-            white-space: nowrap;
-            overflow: visible; /* Allow descenders to show */
-            padding-bottom: 2px; /* Extra space for descenders */
-        }
-        
-        /* Cells 6, 9 - Ingredients and Info (merged) - NEW DESIGN */
-        [data-design="new"] .cell-6-9 {
-            grid-column: 3;
-            grid-row: 2;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.3;
-            padding: 12px 12px 0 12px; /* No bottom padding */
-            background: transparent;
-            overflow: hidden;
-            font-size: 1em; /* Larger relative size to match 8pt print (vs 7pt original) */
-            border: none;
-            border-radius: 0;
-            margin: 0;
-            margin-left: 8px;
-            position: relative;
-        }
-        
-        /* Vertical divider line aligned with bottom of colored header block - NEW DESIGN */
-        [data-design="new"] .cell-6-9::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: #ddd;
-        }
-        
-        /* Hide meta-block and company-info from cell-6-9 in new design (moved to bottom row) */
-        [data-design="new"] .cell-6-9 .meta-block,
-        [data-design="new"] .cell-6-9 .company-info {
-            display: none;
-        }
-        
-        [data-design="new"] .cell-6-9 .ingredients-label {
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-        
-        [data-design="new"] .ingredients-list {
-            color: #333;
-            margin-bottom: 8px;
-            line-height: 1.3;
-            font-weight: 400;
-        }
-        
-        [data-design="new"] .allergens-section {
-            padding-top: 6px;
-            border-top: 1px solid #ddd;
-            border-bottom: none; /* Removed gray line below allergens in new design */
-            padding-bottom: 8px;
-        }
-        
-        [data-design="new"] .allergens-label {
-            font-weight: 700;
-        }
-
-        [data-design="new"] .subsection-label {
-            font-weight: 700;
-        }
-
-        [data-design="new"] .meta-text {
-            color: #333;
-            font-weight: 400;
-        }
-        
-        [data-design="new"] .meta-block {
-            padding: 8px 0;
-        }
-        
-        [data-design="new"] .meta-row {
-            padding: 2px 0;
-        }
-        
-        [data-design="new"] .allergens-text {
-            color: #333;
-            font-weight: 400;
-        }
-        
-        [data-design="new"] .company-info {
-            padding-top: 8px;
-            padding-bottom: 4px;
-            border-top: 1px solid #ddd;
-            color: #444;
-            font-weight: 400;
-            font-size: 0.85em;
-        }
-        
-        [data-design="new"] .company-name {
-            font-weight: 600;
-            margin-bottom: 2px;
-            font-size: 0.85em;
-        }
-        
-        /* Cells 7-8 - Heating Instructions - NEW DESIGN */
-        [data-design="new"] .cell-7-8 {
-            grid-column: 1 / 3;
-            grid-row: 2;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            padding: 12px 8px 0 8px; /* No bottom padding */
-            font-size: 1em; /* Larger relative size to match 8pt print (vs 7pt original) */
-        }
-        
-        [data-design="new"] .chef-instructions, [data-design="new"] .fast-instructions {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        [data-design="new"] .instructions-title {
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-        
-        [data-design="new"] .instructions-text {
-            line-height: 1.4;
-            color: #333;
-            font-weight: 400;
-        }
-        
-        [data-design="new"] .instructions-text ol {
-            padding-left: 14px;
-            margin: 0;
-        }
-        
-        [data-design="new"] .instructions-text li {
-            margin-bottom: 2px;
-        }
-        
-        /* Bottom row - Best By, Company Info, Net Weight - NEW DESIGN (footnote) */
-        [data-design="new"] .cell-bottom-info {
+        /* Bottom row - Best By, Company Info, Net Weight - ORIGINAL DESIGN (footnote) */
+        [data-design="original"] .cell-bottom-info {
             grid-column: 1 / 4;
             grid-row: 3;
             display: grid;
@@ -1306,19 +919,14 @@
             align-items: center;
         }
         
-        /* Hide bottom row in original design */
-        [data-design="original"] .cell-bottom-info {
-            display: none !important;
-        }
-        
-        [data-design="new"] .bottom-left-info {
+        [data-design="original"] .bottom-left-info {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             padding-left: 12px;
         }
         
-        [data-design="new"] .bottom-center-info {
+        [data-design="original"] .bottom-center-info {
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1326,7 +934,7 @@
             line-height: 1.4;
         }
         
-        [data-design="new"] .bottom-right-info {
+        [data-design="original"] .bottom-right-info {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -1334,89 +942,89 @@
         }
         
         /* All bottom row text is bold for middle section */
-        [data-design="new"] .bottom-center-info .bottom-label,
-        [data-design="new"] .bottom-center-info .bottom-value {
+        [data-design="original"] .bottom-center-info .bottom-label,
+        [data-design="original"] .bottom-center-info .bottom-value {
             font-weight: 700;
             font-size: 0.875em; /* Match address font size */
         }
         
-        [data-design="new"] .bottom-company-name {
+        [data-design="original"] .bottom-company-name {
             font-weight: 400; /* Not bold */
             font-size: 0.875em;
             margin-bottom: 2px;
         }
         
-        [data-design="new"] .bottom-company-website {
+        [data-design="original"] .bottom-company-website {
             font-weight: 400;
             font-size: 0.875em;
         }
         
-        [data-design="new"] .bottom-address-line1 {
+        [data-design="original"] .bottom-address-line1 {
             font-weight: 400;
             font-size: 0.875em;
             margin-bottom: 2px;
         }
         
-        [data-design="new"] .bottom-address-line2 {
+        [data-design="original"] .bottom-address-line2 {
             font-weight: 400;
             font-size: 0.875em;
         }
         
-        /* Print styles - NEW DESIGN */
+        /* Print styles - ORIGINAL DESIGN */
         @media print {
-            [data-design="new"] .label {
+            [data-design="original"] .label {
                 border: none !important;
                 page-break-after: always;
                 width: 4.5in !important;
                 height: 3.5in !important;
             }
             
-            [data-design="new"] .brand-title h4 {
+            [data-design="original"] .brand-title h4 {
                 font-size: inherit !important;
             }
             
-            [data-design="new"] .brand-title .dish-subtitle {
+            [data-design="original"] .brand-title .dish-subtitle {
                 font-size: inherit !important;
             }
             
-            [data-design="new"] .brand-title h4:not([style*="font-size"]) {
+            [data-design="original"] .brand-title h4:not([style*="font-size"]) {
                 font-size: 28pt !important;
             }
             
-            [data-design="new"] .brand-title .dish-subtitle:not([style*="font-size"]) {
+            [data-design="original"] .brand-title .dish-subtitle:not([style*="font-size"]) {
                 font-size: 20pt !important;
             }
             
-            [data-design="new"] .cell-3 .label-text,
-            [data-design="new"] .cell-3 .date-value,
-            [data-design="new"] .cell-3 .weight-text {
+            [data-design="original"] .cell-3 .label-text,
+            [data-design="original"] .cell-3 .date-value,
+            [data-design="original"] .cell-3 .weight-text {
                 font-size: 8pt !important;
             }
             
-            [data-design="new"] .cell-6-9 {
+            [data-design="original"] .cell-6-9 {
                 font-size: 8pt !important;
             }
             
-            [data-design="new"] .company-info,
-            [data-design="new"] .company-name {
+            [data-design="original"] .company-info,
+            [data-design="original"] .company-name {
                 font-size: 7.5pt !important;
             }
             
-            [data-design="new"] .cell-7-8 {
+            [data-design="original"] .cell-7-8 {
                 font-size: 8pt !important;
             }
             
-            /* Bottom row font sizes in print - NEW DESIGN */
-            [data-design="new"] .cell-bottom-info {
+            /* Bottom row font sizes in print - ORIGINAL DESIGN */
+            [data-design="original"] .cell-bottom-info {
                 font-size: 8pt !important;
             }
             
-            [data-design="new"] .bottom-label,
-            [data-design="new"] .bottom-value,
-            [data-design="new"] .bottom-company-name,
-            [data-design="new"] .bottom-company-website,
-            [data-design="new"] .bottom-address-line1,
-            [data-design="new"] .bottom-address-line2 {
+            [data-design="original"] .bottom-label,
+            [data-design="original"] .bottom-value,
+            [data-design="original"] .bottom-company-name,
+            [data-design="original"] .bottom-company-website,
+            [data-design="original"] .bottom-address-line1,
+            [data-design="original"] .bottom-address-line2 {
                 font-size: 8pt !important;
             }
         }
@@ -1428,9 +1036,9 @@
            ============================================ */
         .design-select { width: auto; height: 34px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #334155; }
         .label-v2 { display: none; }
-        [data-design="v2"] #labelPreview { display: none !important; }
-        [data-design="v2"] .label-v2.is-ready { display: flex; }
-        [data-design="v2"] .loading-indicator { aspect-ratio: 2/3; max-width: 4in; }
+        [data-design="new"] #labelPreview { display: none !important; }
+        [data-design="new"] .label-v2.is-ready { display: flex; }
+        [data-design="new"] .loading-indicator { aspect-ratio: 2/3; max-width: 4in; }
         .v2-warning { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; max-width: 4in; }
         .v2-warning.show { display: block; }
 
@@ -1446,9 +1054,8 @@
                 <div class="design-toggle-container">
                     <span class="design-toggle-label">Design:</span>
                     <select id="designSelect" class="design-select" onchange="switchDesign(this.value)">
-                        <option value="original">Original</option>
-                        <option value="new" selected>New (3×4)</option>
-                        <option value="v2">V2 · 4×6</option>
+                        <option value="original">Original (3×4)</option>
+                        <option value="new" selected>New (4×6)</option>
                     </select>
                 </div>
                 <button class="nav-button" onclick="window.open('https://docs.google.com/spreadsheets/d/1UugIwrAyHXOAgBrQcU9zFwIEOYg9-baJdoGCWSMIJNk/edit?gid=0#gid=0', '_blank')">Edit CSV</button>
@@ -1694,14 +1301,14 @@
          */
         function switchDesign(design) {
             const select = document.getElementById('designSelect');
-            const value = ['original', 'new', 'v2'].includes(design) ? design : (select ? select.value : 'new');
+            const value = ['original', 'new'].includes(design) ? design : (select ? select.value : 'new');
             if (select && select.value !== value) select.value = value;
             document.body.setAttribute('data-design', value);
             localStorage.setItem('hmcLabelDesign', value);
 
-            // Bottom row only exists in the "new" 3x4 design
+            // Bottom row belongs to the 3x4 (original) design
             const bottomRowEl = document.querySelector('.cell-bottom-info');
-            if (bottomRowEl) bottomRowEl.style.display = value === 'new' ? 'grid' : 'none';
+            if (bottomRowEl) bottomRowEl.style.display = value === 'original' ? 'grid' : 'none';
 
             // Re-render so fitting runs against the now-visible label
             if (filteredDishes.length > 0) {
@@ -2108,7 +1715,7 @@
             document.getElementById('loadingIndicator').style.display = 'none';
             document.getElementById('labelPreview').style.display = 'grid';
             document.getElementById('labelPreviewV2').classList.add('is-ready');
-            if (currentDesign() === 'v2') fitV2Label();
+            if (currentDesign() === 'new') fitV2Label();
         }
         
         // Show loading indicator and hide label
@@ -2338,7 +1945,7 @@
         
         // Create PDF for a single dish
         async function createPDFForDish(dishData, bestByDate) {
-            if (currentDesign() === 'v2') return createV2PDFForDish(dishData);
+            if (currentDesign() === 'new') return createV2PDFForDish(dishData);
             // Temporarily update the preview with this dish's data
             const originalIndex = currentLabelIndex;
             const originalDish = filteredDishes[currentLabelIndex];
@@ -2410,9 +2017,8 @@
             const b = parseInt(hex.substring(4, 6), 16);
             
             // Determine design type and top bar height
-            const design = document.body.getAttribute('data-design') || 'new';
             const labelHeight = 3; // Label height in inches
-            const topBarHeight = design === 'original' ? labelHeight * 0.2 : labelHeight * 0.25; // 20% or 25%
+            const topBarHeight = labelHeight * 0.25; // 3x4 design: top bar is 25% of height
             
             // Draw colored rectangle in bleed area (top, left, right edges)
             // This extends the top bar color to the bleed edges
@@ -2513,7 +2119,7 @@
             // Initialize with today's dates and load sheet data
         window.onload = async function() {
             
-            // Restore last-used design (Original / New / V2)
+            // Restore last-used design (Original / New)
             const savedDesign = localStorage.getItem('hmcLabelDesign');
             if (savedDesign) switchDesign(savedDesign);
 
@@ -2839,7 +2445,7 @@
 
 
         /*
-         * V2 DESIGN (4x6 portrait)
+         * NEW DESIGN (4x6 portrait, formerly "V2")
          *
          * Look & feel lives in templates/label-v2.css. This code only fills the
          * template with sheet data, decides hero vs. fallback, fits text, and
@@ -2986,7 +2592,7 @@
             $('v2BestBy').textContent = v2BestBy(labelDateString);
             $('v2NetWt').textContent = v2NetWeight(dish['Net Wt'] || dish['Net Weight']);
 
-            if (currentDesign() === 'v2') fitV2Label();
+            if (currentDesign() === 'new') fitV2Label();
         }
 
         // Keep everything on the 4x6: cap the title at 3 lines, then nudge body text
