@@ -1042,8 +1042,9 @@
         .v2-warning.show { display: block; }
 
     </style>
-    <!-- V2 label template: edit this file to tweak the New (3x4 portrait) design -->
-    <link rel="stylesheet" href="templates/label-v2.css">
+    <!-- Label template: edit templates/label-v2.css to tweak the New (3x4 portrait) design.
+         Bump ?v= whenever that file changes, so browsers and GitHub Pages fetch the new copy. -->
+    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-12b">
 </head>
 <body data-design="new">
     <div class="app-container">
@@ -2445,8 +2446,8 @@
          * exports the PDF.
          *
          * Optional sheet columns (any capitalisation, spaces or underscores):
-         *   hero_farm, hero_ingredient, hero_verified  – highlight the local ingredient in Ingredients
-         *   Format                                     – line under the dish name, e.g. "By the Quart"
+         *   hero_farm, hero_ingredient, hero_verified  – highlight local ingredients (several allowed, ; separated)
+         *   Format                                     – optional extra line under the dish name
          *   Chef Method / Fast Method                            – override "Stovetop" / "Microwave" heads
          */
         const V2_ICONS = {
@@ -2477,11 +2478,14 @@
             return /^(yes|y|true|x|✓|✔|checked|1|verified)$/i.test((v || '').trim());
         }
 
+        // hero_farm and hero_ingredient may each list several values, separated by ; or ,
+        // e.g. hero_farm "Grimaldi Farm; Sir William Angus". Every ingredient that mentions any of them is highlighted.
         function v2Hero(dish) {
-            const farm = v2Field(dish, 'hero_farm');
-            const ingredient = v2Field(dish, 'hero_ingredient', 'hero_item');
+            const list = v => v.split(/[;,\n]/).map(x => x.trim().toLowerCase()).filter(Boolean);
+            const farms = list(v2Field(dish, 'hero_farm'));
+            const ingredients = list(v2Field(dish, 'hero_ingredient', 'hero_item'));
             const verified = v2IsChecked(v2Field(dish, 'hero_verified'));
-            return { farm, ingredient, show: !!((farm || ingredient) && verified) };
+            return { farms, ingredients, show: (farms.length + ingredients.length) > 0 && verified };
         }
 
         // Split on commas that are not inside parentheses
@@ -2500,12 +2504,10 @@
         // right after it, e.g. "Organic ground beef (Grimaldi Farm)", in regular italic.
         function v2IngredientsHTML(text, hero) {
             if (!hero.show) return v2Escape(text);
-            const parts = v2SplitIngredients(text);
-            const lower = parts.map(p => p.toLowerCase());
-            let idx = hero.farm ? lower.findIndex(p => p.includes(hero.farm.toLowerCase())) : -1;
-            if (idx < 0 && hero.ingredient) idx = lower.findIndex(p => p.includes(hero.ingredient.toLowerCase()));
-            return parts.map((p, i) => {
-                if (i !== idx) return v2Escape(p);
+            const terms = hero.farms.concat(hero.ingredients);
+            return v2SplitIngredients(text).map(p => {
+                const lower = p.toLowerCase();
+                if (!terms.some(t => lower.includes(t))) return v2Escape(p);
                 const lead = p.match(/^\s*/)[0];
                 const m = p.trim().match(/^(.*?)\s*(\([^)]*\))\s*$/);
                 const body = m ? v2Escape(m[1]) + ' <span class="source">' + v2Escape(m[2]) + '</span>' : v2Escape(p.trim());
@@ -2516,7 +2518,8 @@
         function v2Steps(text) {
             const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
             if (!lines.length) return '';
-            return lines.map(l => '<div>' + v2Escape(l.replace(/^(\d+[.)]|[-•*])\s*/, '')) + '</div>').join('');
+            const clean = l => l.replace(/^(\d+[.)]|[-•*])\s*/, '').replace(/^(stovetop|stove ?top|microwave|oven|conventional oven)\s*:\s*/i, '');
+            return lines.map(l => '<div>' + v2Escape(clean(l)) + '</div>').join('');
         }
 
         function v2ChefMethod(dish) {
@@ -2557,7 +2560,7 @@
             const $ = id => document.getElementById(id);
             if (!$('labelPreviewV2') || !dish) return;
 
-            const format = v2Field(dish, 'Format', 'Format Tag', 'Tag') || ((dish['By the Pound'] || '') === 'Yes' ? 'By the Pound' : '');
+            const format = v2Field(dish, 'Format', 'Format Tag', 'Tag');
             $('v2Dish').textContent = dish['Dish Name'] || '';
             $('v2Subtitle').textContent = dish['Dish Subtitle'] || '';
             $('v2Format').textContent = format;
@@ -2577,7 +2580,7 @@
             const allergens = (dish.Allergens || '').trim();
             const none = !allergens || /^(none|n\/a|-)$/i.test(allergens);
             $('v2Allergen').hidden = none;
-            $('v2Allergen').textContent = none ? '' : (/^contains/i.test(allergens) ? allergens : 'Contains: ' + allergens);
+            $('v2Allergen').textContent = none ? '' : 'Contains: ' + allergens.replace(/^contains\s*:?\s*/i, '');
 
             $('v2BestBy').textContent = v2BestBy(labelDateString);
             $('v2NetWt').textContent = v2NetWeight(dish['Net Wt'] || dish['Net Weight']);
