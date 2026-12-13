@@ -94,7 +94,7 @@
 /* Ingredients; the local hero ingredient is bold green with a leaf, its "(source)" regular italic */
 .label-v2 .ing { font-size: max(var(--body-min-size), calc(var(--body-size) * var(--v2-body))); line-height: 1.3; }
 .label-v2 .ing .hero .source { font-style: italic; }   /* local ingredient: plain text, farm in italics */
-.label-v2 .ing .hero svg { color: var(--accent); height: .85em; width: auto; vertical-align: -0.05em; margin-right: .2em; }
+.label-v2 .ing .hero svg { height: .85em; width: auto; vertical-align: -0.05em; margin-right: .2em; }
 
 /* ---- Allergen box (hidden when Allergens is blank / None) ----
    The box hangs outside the margin by its padding + border, so its text lines up with the text above. */
