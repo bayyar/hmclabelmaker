@@ -107,7 +107,13 @@
 
 /* ---- Footer (anchored to the bottom) ---- */
 .label-v2 .footer { margin-top: auto; padding: calc(8px * var(--v2-gap)) var(--margin-x) 10px; }
-.label-v2 .footrule { border-top: 1.5px solid var(--ink); padding-top: 5px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+/* The rule spans the same width as the allergen box (which hangs past the text margin);
+   the padding brings the footer text back to the margin. */
+.label-v2 .footrule {
+    --hang: calc(7px + 1.5px);   /* = allergen --box-pad + --box-border */
+    border-top: 1.5px solid var(--ink); padding: 5px var(--hang) 0; margin: 0 calc(-1 * var(--hang));
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+}
 .label-v2 .bestby .bd { font-size: 18px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .label-v2 .fridge { text-align: right; }
 .label-v2 .fridge .fw { font-size: 14px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
