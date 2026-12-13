@@ -1041,6 +1041,30 @@
         .v2-warning { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; max-width: 4in; }
         .v2-warning.show { display: block; }
 
+        /* ============================================
+           LANDSCAPE V2 — Original 4x3 layout with the New design's
+           method headings, bullets, local-ingredient highlight and allergen box.
+           ============================================ */
+        [data-variant="landscape"] .instructions-title { display: flex; align-items: center; gap: 4px; color: var(--lv-accent, #2E4A3A); font-weight: 800; }
+        [data-variant="landscape"] .instructions-title svg { flex: none; height: 1em; width: auto; }
+        [data-variant="landscape"] .instructions-title .qual { font-weight: 500; color: #4A5550; font-size: .875em; }
+        [data-variant="landscape"] .lv-steps div { position: relative; padding-left: .85em; margin-bottom: 2px; white-space: normal; }
+        [data-variant="landscape"] .lv-steps div::before { content: "\2022"; position: absolute; left: 0; }
+        [data-variant="landscape"] .ingredients-list .hero { color: var(--lv-accent, #2E4A3A); font-weight: 800; }
+        [data-variant="landscape"] .ingredients-list .hero .source { font-weight: 400; font-style: italic; }
+        [data-variant="landscape"] .ingredients-list .hero svg { height: .85em; width: auto; vertical-align: -0.05em; margin-right: .2em; }
+        [data-variant="landscape"] .allergens-section {
+            border-top: none; padding: 0; margin: 2px 0 8px;
+            /* box hangs outside the text edge so its text lines up with the ingredients */
+            margin-left: -6px; margin-right: -6px;
+        }
+        [data-variant="landscape"] .allergens-section[hidden] { display: none; }
+        [data-variant="landscape"] .allergens-label { display: none; }
+        [data-variant="landscape"] .allergens-text {
+            display: block; border: 1.5px solid #1E2A23; padding: 2px 4.5px;
+            color: #1E2A23; font-size: .875em; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: normal;
+        }
+
     </style>
     <!-- Label template: edit templates/label-v2.css to tweak the New (3x4 portrait) design.
          Bump ?v= whenever that file changes, so browsers and GitHub Pages fetch the new copy. -->
@@ -1055,6 +1079,7 @@
                     <span class="design-toggle-label">Design:</span>
                     <select id="designSelect" class="design-select" onchange="switchDesign(this.value)">
                         <option value="original">Original (4×3 landscape)</option>
+                        <option value="landscape">Landscape v2 (4×3)</option>
                         <option value="new" selected>New (3×4 portrait)</option>
                     </select>
                 </div>
@@ -1102,7 +1127,7 @@
                     <div class="cell-6-9">
                         <div class="ingredients-label">Ingredients:</div>
                         <div class="ingredients-list" id="previewIngredients">Please select a season and rotation to load dish data</div>
-                        <div class="allergens-section">
+                        <div class="allergens-section" id="previewAllergenSection">
                             <span class="allergens-label">Allergens:</span>
                             <span class="allergens-text" id="previewAllergens">-</span>
                         </div>
@@ -1127,7 +1152,7 @@
                     <!-- Cells 7-8: Heating Instructions -->
                     <div class="cell-7-8">
                         <div class="chef-instructions">
-                            <div class="instructions-title">Chef Instructions:</div>
+                            <div class="instructions-title" id="previewChefTitle">Chef Instructions:</div>
                             <div class="instructions-text" id="previewChefInstructions">
                                 <ol>
                                     <li>Please select a season and rotation</li>
@@ -1135,7 +1160,7 @@
                             </div>
                         </div>
                         <div class="fast-instructions">
-                            <div class="instructions-title">Fast Instructions:</div>
+                            <div class="instructions-title" id="previewFastTitle">Fast Instructions:</div>
                             <div class="instructions-text" id="previewFastInstructions">
                                 <ol>
                                     <li>Please select a season and rotation</li>
@@ -1295,14 +1320,18 @@
          */
         function switchDesign(design) {
             const select = document.getElementById('designSelect');
-            const value = ['original', 'new'].includes(design) ? design : (select ? select.value : 'new');
+            const value = ['original', 'landscape', 'new'].includes(design) ? design : (select ? select.value : 'new');
             if (select && select.value !== value) select.value = value;
-            document.body.setAttribute('data-design', value);
+            // Landscape v2 is the Original 4x3 label with the New design's content treatments:
+            // same layout, PDF and fitting (data-design="original"), flagged by data-variant.
+            const base = value === 'landscape' ? 'original' : value;
+            document.body.setAttribute('data-design', base);
+            document.body.setAttribute('data-variant', value);
             localStorage.setItem('hmcLabelDesign', value);
 
-            // Bottom row belongs to the 3x4 (original) design
+            // Bottom row belongs to the 4x3 (original) designs
             const bottomRowEl = document.querySelector('.cell-bottom-info');
-            if (bottomRowEl) bottomRowEl.style.display = value === 'original' ? 'grid' : 'none';
+            if (bottomRowEl) bottomRowEl.style.display = base === 'original' ? 'grid' : 'none';
 
             // Re-render so fitting runs against the now-visible label
             if (filteredDishes.length > 0) {
@@ -1313,6 +1342,10 @@
 
         function currentDesign() {
             return document.body.getAttribute('data-design') || 'new';
+        }
+
+        function isLandscapeV2() {
+            return document.body.getAttribute('data-variant') === 'landscape';
         }
 
         /*
@@ -1710,6 +1743,7 @@
             document.getElementById('labelPreview').style.display = 'grid';
             document.getElementById('labelPreviewV2').classList.add('is-ready');
             if (currentDesign() === 'new') fitV2Label();
+            if (isLandscapeV2()) fitLandscapeV2();
         }
         
         // Show loading indicator and hide label
@@ -1769,6 +1803,11 @@
             document.getElementById('previewAllergens').textContent = dish.Allergens || 'None';
             document.getElementById('previewChefInstructions').innerHTML = formatInstructions(dish['Chef Instructions'] || '-');
             document.getElementById('previewFastInstructions').innerHTML = formatInstructions(dish['Fast Instructions'] || '-');
+            document.getElementById('previewChefTitle').textContent = 'Chef Instructions:';
+            document.getElementById('previewFastTitle').textContent = 'Fast Instructions:';
+            document.getElementById('previewAllergenSection').hidden = false;
+            document.querySelector('.cell-6-9').style.fontSize = '';
+            if (isLandscapeV2()) applyLandscapeV2(dish);
             
             // Update bottom row fields for new design
             const bestByBottomEl = document.getElementById('previewBestByBottom');
@@ -1865,6 +1904,42 @@
             return `${dayName}, ${month}/${day}/${year}`;
         }
         
+        // Landscape v2: the New design's method headings, bullets, local-ingredient
+        // highlight and boxed allergen, on the Original 4x3 layout.
+        function applyLandscapeV2(dish) {
+            const $ = id => document.getElementById(id);
+            const chef = v2ChefMethod(dish), fast = v2FastMethod(dish);
+            $('previewChefTitle').innerHTML = V2_ICONS[chef.icon] + ' ' + v2Escape(chef.name) + ' <span class="qual">best</span>';
+            $('previewFastTitle').innerHTML = V2_ICONS[fast.icon] + ' ' + v2Escape(fast.name) + ' <span class="qual">fast</span>';
+            $('previewChefInstructions').innerHTML = '<div class="lv-steps">' + v2Steps(dish['Chef Instructions']) + '</div>';
+            $('previewFastInstructions').innerHTML = '<div class="lv-steps">' + v2Steps(dish['Fast Instructions']) + '</div>';
+
+            const hero = v2HeroIngredients(dish);
+            $('previewIngredients').innerHTML = hero ? v2IngredientsHTML(hero, true) : v2IngredientsHTML(dish.Ingredients || '-', false);
+
+            const allergens = (dish.Allergens || '').trim();
+            const none = !allergens || /^(none|n\/a|-)$/i.test(allergens);
+            $('previewAllergenSection').hidden = none;
+            $('previewAllergens').textContent = none ? '' : 'Contains: ' + allergens.replace(/^contains\s*:?\s*/i, '');
+
+            // Accent follows the dish colour, like the New design (gray keeps the dark green)
+            const accents = { green: '#444E20', orange: '#A15408', red: '#520212', blue: '#003854' };
+            const color = (dish.Color || '').toString().trim().toLowerCase();
+            $('labelPreview').style.setProperty('--lv-accent', accents[color] || '#2E4A3A');
+            fitLandscapeV2();
+        }
+
+        // Bold local ingredients and the allergen box take more room in the narrow
+        // ingredients column: shrink that column's text (never below 80%) until it fits.
+        function fitLandscapeV2() {
+            const col = document.querySelector('.cell-6-9');
+            if (!col || !col.offsetParent) return;
+            for (let scale = 1; scale >= 0.8; scale -= 0.025) {
+                col.style.fontSize = scale.toFixed(3) + 'em';
+                if (col.scrollHeight <= col.clientHeight + 1) break;
+            }
+        }
+
         function formatInstructions(text) {
             const lines = text.split('\n').filter(line => line.trim());
             const listItems = lines.map(line => {
