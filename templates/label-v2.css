@@ -66,6 +66,7 @@
 /* ---- Dish name, subtitle and format ("By the Quart") ---- */
 .label-v2 .titleblock { background: var(--header-bg); color: var(--header-ink); padding: 14px var(--margin-x) 18px; }
 .label-v2 .dish { font-size: var(--dish-size); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.label-v2 .dishsub { white-space: nowrap; }   /* always one line: JS shrinks it to fit */
 .label-v2 .dishsub,
 .label-v2 .format { font-style: italic; font-weight: 400; font-size: var(--sub-size); line-height: 1.15; color: var(--header-sub); margin-top: 1px; }
 .label-v2 .dishsub:empty,

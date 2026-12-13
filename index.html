@@ -1067,7 +1067,7 @@
     </style>
     <!-- Label template: edit templates/label-v2.css to tweak the New (3x4 portrait) design.
          Bump ?v= whenever that file changes, so browsers and GitHub Pages fetch the new copy. -->
-    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-13c">
+    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-13d">
 </head>
 <body data-design="new">
     <div class="app-container">
@@ -2702,6 +2702,15 @@
             const dishSize = Math.floor(Math.min(maxDish, maxDish * boxW / textW) * 10) / 10;
             if (dishSize < minDish) { dishEl.style.fontSize = minDish + 'px'; dishEl.style.whiteSpace = 'normal'; }
             else dishEl.style.fontSize = dishSize + 'px';
+
+            // 1b. Subtitle always on one line: shrink from --sub-size until it fits
+            const subEl = document.getElementById('v2Subtitle');
+            if (subEl && subEl.textContent.trim()) {
+                subEl.style.fontSize = '';
+                const maxSub = parseFloat(getComputedStyle(subEl).fontSize);
+                const ratio = subEl.getBoundingClientRect().width / v2TextWidth(subEl);
+                subEl.style.fontSize = Math.min(maxSub, Math.floor(maxSub * ratio * 10) / 10) + 'px';
+            }
 
             // 2. Company line fills the width
             if (companyEl) {
