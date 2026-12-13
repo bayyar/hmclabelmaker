@@ -43,7 +43,7 @@
 
     /* Set by the app only when content would overflow the label. */
     --v2-gap: 1;              /* spacing scale (tightens first) */
-    --v2-body: 1;             /* body text scale (shrinks second) */
+    --v2-body: 1;             /* body text scale: grows past 1 to fill the label; shrinks only if content overflows */
 
     width: 450px;
     height: 600px;
@@ -60,7 +60,7 @@
 .label-v2 [hidden] { display: none !important; }
 
 /* ---- Header: logo (trimmed file, so its height is the mark itself) ---- */
-.label-v2 .header { background: var(--header-bg); padding: 14px var(--margin-x) 4px; display: flex; align-items: center; }
+.label-v2 .header { background: var(--header-bg); padding: 18px var(--margin-x) 4px;   /* top = titleblock bottom padding */ display: flex; align-items: center; }
 .label-v2 .logo { height: 30px; width: auto; display: block; }
 
 /* ---- Dish name, subtitle and format ("By the Quart") ---- */
@@ -103,7 +103,7 @@
     --box-pad: 7px; --box-border: 1.5px;
     margin: calc(var(--section-gap) * var(--v2-gap)) calc(var(--margin-x) - var(--box-pad) - var(--box-border)) 0;
     border: var(--box-border) solid var(--ink); padding: 3px var(--box-pad);
-    font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; text-align: left;
+    font-size: calc(13px * var(--v2-body)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; text-align: left;   /* scales with body text */
 }
 
 /* ---- Footer (anchored to the bottom) ---- */

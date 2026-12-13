@@ -1067,7 +1067,7 @@
     </style>
     <!-- Label template: edit templates/label-v2.css to tweak the New (3x4 portrait) design.
          Bump ?v= whenever that file changes, so browsers and GitHub Pages fetch the new copy. -->
-    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-13d">
+    <link rel="stylesheet" href="templates/label-v2.css?v=2026-12-13e">
 </head>
 <body data-design="new">
     <div class="app-container">
@@ -2729,6 +2729,14 @@
                 label.style.setProperty('--v2-gap', gap);
             }
             let scale = 1;
+            // Room to spare: grow body text (steps, ingredients, allergen box) until just before it overflows
+            if (!overflows()) {
+                while (scale < 1.5) {
+                    label.style.setProperty('--v2-body', +(scale + 0.01).toFixed(2));
+                    if (overflows()) { label.style.setProperty('--v2-body', scale); break; }
+                    scale = +(scale + 0.01).toFixed(2);
+                }
+            }
             const minScale = Math.min(1, minBody / baseBody);
             while (overflows() && scale - 0.01 >= minScale) {
                 scale = +(scale - 0.01).toFixed(2);
