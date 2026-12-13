@@ -36,6 +36,7 @@
     --sub-size:      21px;    /* ≈10pt italic subtitle / format */
     --body-size:     14px;    /* ≈6.7pt: steps + ingredients */
     --body-min-size: 12px;    /* ≈5.8pt: never shrinks below this */
+    --body-max-size: 16px;  /* body text grows to fill the label, up to the Original design's body size (16px ≈ 7.7pt) */
 
     /* ---- Layout ---- */
     --margin-x:     21px;     /* ≈0.14 in left/right margin shared by every block */
