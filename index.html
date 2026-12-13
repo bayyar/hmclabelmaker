@@ -2446,7 +2446,7 @@
          * exports the PDF.
          *
          * Optional sheet columns (any capitalisation, spaces or underscores):
-         *   hero_farm, hero_ingredient, hero_verified  – highlight local ingredients (several allowed, ; separated)
+         *   hero_ingredients  – ingredient statement with local items as "Ingredient (Farm)"; used instead of Ingredients
          *   Format                                     – optional extra line under the dish name
          *   Chef Method / Fast Method                            – override "Stovetop" / "Microwave" heads
          */
@@ -2478,14 +2478,12 @@
             return /^(yes|y|true|x|✓|✔|checked|1|verified)$/i.test((v || '').trim());
         }
 
-        // hero_farm and hero_ingredient may each list several values, separated by ; or ,
-        // e.g. hero_farm "Grimaldi Farm; Sir William Angus". Every ingredient that mentions any of them is highlighted.
-        function v2Hero(dish) {
-            const list = v => v.split(/[;,\n]/).map(x => x.trim().toLowerCase()).filter(Boolean);
-            const farms = list(v2Field(dish, 'hero_farm'));
-            const ingredients = list(v2Field(dish, 'hero_ingredient', 'hero_item'));
-            const verified = v2IsChecked(v2Field(dish, 'hero_verified'));
-            return { farms, ingredients, show: (farms.length + ingredients.length) > 0 && verified };
+        // hero_ingredients (Master List column next to Ingredients) is the ingredient
+        // statement with local items written as "Organic ground beef (Grimaldi Farm)".
+        // When it is filled in, the New design prints it instead of Ingredients and
+        // highlights every ingredient that ends in a parenthetical. Empty → plain Ingredients.
+        function v2HeroIngredients(dish) {
+            return (v2Field(dish, 'hero_ingredients') || '').trim();
         }
 
         // Split on commas that are not inside parentheses
@@ -2500,18 +2498,14 @@
             return parts;
         }
 
-        // Highlight the local hero ingredient: leaf + bold green, with any "(source)"
-        // right after it, e.g. "Organic ground beef (Grimaldi Farm)", in regular italic.
-        function v2IngredientsHTML(text, hero) {
-            if (!hero.show) return v2Escape(text);
-            const terms = hero.farms.concat(hero.ingredients);
+        // Local ingredient = one ending in "(Farm)": leaf + bold ingredient, farm in italics.
+        function v2IngredientsHTML(text, highlight) {
+            if (!highlight) return v2Escape(text);
             return v2SplitIngredients(text).map(p => {
-                const lower = p.toLowerCase();
-                if (!terms.some(t => lower.includes(t))) return v2Escape(p);
                 const lead = p.match(/^\s*/)[0];
                 const m = p.trim().match(/^(.*?)\s*(\([^)]*\))\s*$/);
-                const body = m ? v2Escape(m[1]) + ' <span class="source">' + v2Escape(m[2]) + '</span>' : v2Escape(p.trim());
-                return lead + '<span class="hero">' + V2_ICONS.leaf + body + '</span>';
+                if (!m || !m[1]) return v2Escape(p);
+                return lead + '<span class="hero">' + V2_ICONS.leaf + v2Escape(m[1]) + ' <span class="source">' + v2Escape(m[2]) + '</span></span>';
             }).join(',');
         }
 
@@ -2573,7 +2567,7 @@
             $('v2Subtitle').textContent = dish['Dish Subtitle'] || '';
             $('v2Format').textContent = format;
 
-            const hero = v2Hero(dish);
+            const heroIngredients = v2HeroIngredients(dish);
 
             const chef = v2ChefMethod(dish), fast = v2FastMethod(dish);
             $('v2ChefHead').innerHTML = V2_ICONS[chef.icon] + ' ' + v2Escape(chef.name) + ' <span class="qual">best</span>';
@@ -2583,7 +2577,7 @@
             $('v2ChefHead').parentElement.hidden = !dish['Chef Instructions'];
             $('v2FastHead').parentElement.hidden = !dish['Fast Instructions'];
 
-            $('v2Ingredients').innerHTML = v2IngredientsHTML(dish.Ingredients || '', hero);
+            $('v2Ingredients').innerHTML = heroIngredients ? v2IngredientsHTML(heroIngredients, true) : v2IngredientsHTML(dish.Ingredients || '', false);
 
             const allergens = (dish.Allergens || '').trim();
             const none = !allergens || /^(none|n\/a|-)$/i.test(allergens);
