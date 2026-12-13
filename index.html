@@ -2580,7 +2580,9 @@
                 const lead = p.match(/^\s*/)[0];
                 const m = p.trim().match(/^(.*?)\s*(\([^)]*\))\s*$/);
                 if (!m || !m[1]) return v2Escape(p);
-                return lead + '<span class="hero">' + V2_ICONS.leaf + v2Escape(m[1]) + ' <span class="source">' + v2Escape(m[2]) + '</span></span>';
+                // Keep the leaf glued to the first word so it never ends a line on its own
+                const [, first, rest] = m[1].match(/^(\S+)(.*)$/s);
+                return lead + '<span class="hero"><span style="white-space:nowrap">' + V2_ICONS.leaf + v2Escape(first) + '</span>' + v2Escape(rest) + ' <span class="source">' + v2Escape(m[2]) + '</span></span>';
             }).join(',');
         }
 
