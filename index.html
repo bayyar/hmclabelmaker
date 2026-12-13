@@ -2572,6 +2572,9 @@
             return parts;
         }
 
+        // Parenthetical sources that are NOT local: italic name, no leaf. Add more with |, e.g. /faroe|norway/i
+        const V2_NOT_LOCAL = /faroe/i;
+
         // Local ingredient = one ending in "(Farm)": leaf + bold ingredient, farm in italics.
         function v2IngredientsHTML(text, highlight) {
             if (!highlight) return v2Escape(text);
@@ -2579,9 +2582,12 @@
                 const lead = p.match(/^\s*/)[0];
                 const m = p.trim().match(/^(.*?)\s*(\([^)]*\))\s*$/);
                 if (!m || !m[1]) return v2Escape(p);
+                // Sources that aren't local keep the italic source name but get no leaf
+                const local = !V2_NOT_LOCAL.test(m[2]);
                 // Keep the leaf glued to the first word so it never ends a line on its own
                 const [, first, rest] = m[1].match(/^(\S+)(.*)$/s);
-                return lead + '<span class="hero"><span style="white-space:nowrap">' + V2_ICONS.leaf + v2Escape(first) + '</span>' + v2Escape(rest) + ' <span class="source">' + v2Escape(m[2]) + '</span></span>';
+                const head = local ? '<span style="white-space:nowrap">' + V2_ICONS.leaf + v2Escape(first) + '</span>' : v2Escape(first);
+                return lead + '<span class="hero">' + head + v2Escape(rest) + ' <span class="source">' + v2Escape(m[2]) + '</span></span>';
             }).join(',');
         }
 
